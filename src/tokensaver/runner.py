@@ -67,8 +67,8 @@ def run_and_compress(
         proc = subprocess.run(resolve_command(cmd), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               env=env, cwd=cwd, timeout=timeout_s)
         out, code = proc.stdout, proc.returncode
-        if via_cmd and code == 9009:  # cmd.exe: "is not recognized as an internal or external command"
-            raise FileNotFoundError(cmd[0])
+        if via_cmd and code != 0 and (code == 9009 or b"is not recognized as an internal or external command" in out):
+            raise FileNotFoundError(cmd[0])  # cmd.exe's way of saying the program doesn't exist
     except subprocess.TimeoutExpired as exc:
         out, code, timed_out = exc.stdout or b"", 124, True
     data = out.decode("utf-8", errors="replace")
