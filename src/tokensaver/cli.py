@@ -5,17 +5,18 @@
     tokensaver proxy                    start the local OpenAI-compatible proxy
     tokensaver gain                     how much you've saved (--daily, --by-type, --format json)
     tokensaver bench                    run the offline benchmark (add --live for API calls)
+    tokensaver mcp                      MCP server over stdio for Claude Code, Codex and other clients
+    tokensaver dashboard                savings dashboard in your browser
+    tokensaver install claude-code      hook + skill so Claude Code wraps noisy commands (also: codex)
+    tokensaver uninstall claude-code    undo it
 """
 
 from __future__ import annotations
 
 import json
-import os
-import shutil
-import subprocess
 import sys
 from pathlib import Path
-from typing import List, Optional
+from typing import Optional
 
 import typer
 from rich.console import Console
@@ -24,7 +25,8 @@ from rich.table import Table
 from . import __version__
 from .compressors import CONTENT_TYPES, compress as run_compress
 from .config import get_config
-from .telemetry import RequestRecord, Telemetry
+from .runner import run_and_compress
+from .telemetry import Telemetry, log_pipeline_result
 
 app = typer.Typer(add_completion=False, no_args_is_help=True, help="Cut LLM token usage without losing the facts that matter.")
 err = Console(stderr=True)
@@ -53,11 +55,7 @@ def _check_type(ctype: Optional[str]) -> Optional[str]:
 
 def _log(mode: str, r) -> None:  # noqa: ANN001
     try:
-        Telemetry().log(RequestRecord(
-            mode=mode, preset=r.preset, raw_input_tokens=r.raw_tokens, compressed_input_tokens=r.compressed_tokens,
-            compression_ms=r.compression_ms, guardrail_triggered=r.guardrail_triggered, content_types=[r.content_type],
-            events=r.notes, payload_raw=r.original, payload_compressed=r.text,
-        ))
+        log_pipeline_result(mode, r)
     except Exception as exc:  # telemetry is best effort
         err.print(f"[dim]tokensaver: telemetry skipped ({exc})[/dim]")
 
@@ -100,17 +98,6 @@ def compress(
     _log("compress", r)
 
 
-def _resolve_command(cmd: List[str]) -> List[str]:
-    exe = shutil.which(cmd[0])
-    if os.name == "nt":
-        # npm, yarn, pnpm, npx... are .cmd shims on Windows and need cmd.exe to run.
-        if exe and exe.lower().endswith((".cmd", ".bat")):
-            return ["cmd", "/c", exe, *cmd[1:]]
-        if not exe:
-            return ["cmd", "/c", subprocess.list2cmdline(cmd)]
-    return [exe, *cmd[1:]] if exe else cmd
-
-
 @app.command(context_settings={"allow_extra_args": True, "ignore_unknown_options": True})
 def wrap(
     ctx: typer.Context,
@@ -124,20 +111,18 @@ def wrap(
         cmd = cmd[1:]
     if not cmd:
         raise typer.BadParameter("nothing to run. Usage: tokensaver wrap -- <command> [args...]")
-    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
     try:
-        proc = subprocess.run(_resolve_command(cmd), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
+        run = run_and_compress(cmd, preset, content_type)
     except FileNotFoundError:
         err.print(f"tokensaver: command not found: {cmd[0]}", markup=False)
         raise typer.Exit(127)
-    data = proc.stdout.decode("utf-8", errors="replace")
-    r = run_compress(data, preset, content_type)
+    r = run.result
     sys.stdout.write(r.text if r.text.endswith("\n") or not r.text else r.text + "\n")
     sys.stdout.flush()
     if stats:
-        err.print(_stats_line(r) + f" | exit code {proc.returncode}", highlight=False, markup=False)
+        err.print(_stats_line(r) + f" | exit code {run.returncode}", highlight=False, markup=False)
     _log("wrap", r)
-    raise typer.Exit(proc.returncode)
+    raise typer.Exit(run.returncode)
 
 
 @app.command()
@@ -215,6 +200,109 @@ def bench(
 
     mod = importlib.import_module("compare_providers")
     raise typer.Exit(mod.main(list(ctx.args)))
+
+
+@app.command()
+def mcp() -> None:
+    """Run the MCP server over stdio (for Claude Code, Codex and other MCP clients)."""
+    try:
+        from .mcp_server import run_stdio
+    except ImportError as exc:  # pragma: no cover
+        err.print(f'tokensaver mcp needs the mcp package: pip install "tokensaver[mcp]" ({exc})', markup=False)
+        raise typer.Exit(1)
+    run_stdio()
+
+
+@app.command()
+def dashboard(
+    host: str = typer.Option("127.0.0.1", help="Address to listen on."),
+    port: int = typer.Option(8788, help="Port (the proxy itself also serves /dashboard on its own port)."),
+    open_browser: bool = typer.Option(True, "--open/--no-open", help="Open the page in your browser."),
+) -> None:
+    """Open the savings dashboard without starting the proxy."""
+    import threading
+    import webbrowser
+
+    import uvicorn
+
+    from .dashboard import create_dashboard_app
+
+    url = f"http://{host}:{port}/dashboard"
+    err.print(f"tokensaver dashboard on {url}  (Ctrl+C to stop)", markup=False)
+    if open_browser:
+        threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+    uvicorn.run(create_dashboard_app(), host=host, port=port, log_level="warning")
+
+
+AGENTS = ("claude-code", "codex")
+
+
+def _show_plan(plan, dry_run: bool, verb: str) -> None:  # noqa: ANN001
+    if dry_run:
+        for c in plan.changes:
+            typer.echo(c.diff() or f"(no change) {c.path}")
+        if not plan.changes:
+            typer.echo("nothing to change")
+    else:
+        for c in plan.changes:
+            err.print(f"{verb}: {c.path}" + ("  (removed)" if c.after is None else ""), markup=False)
+        if not plan.changes:
+            err.print("already up to date, nothing changed", markup=False)
+    for note in plan.notes:
+        err.print(f"  - {note}", markup=False)
+
+
+@app.command()
+def install(
+    agent: str = typer.Argument(..., help="claude-code or codex"),
+    project: bool = typer.Option(False, "--project", help="Write to ./.claude or ./.codex in this folder instead of your home folder."),
+    hook: Optional[bool] = typer.Option(None, "--hook/--no-hook", help="PreToolUse hook that wraps noisy commands. Default: on for claude-code, off for codex."),
+    skill: bool = typer.Option(True, "--skill/--no-skill", help="claude-code only: install the token-saver skill."),
+    mcp_server: Optional[bool] = typer.Option(None, "--mcp/--no-mcp", help="Register the MCP server. Default: off for claude-code, on for codex."),
+    force: bool = typer.Option(False, "--force", help="Replace a skill file you changed."),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Show the diff, write nothing."),
+) -> None:
+    """Set up Claude Code or Codex to use tokensaver automatically."""
+    from . import installers
+
+    if agent not in AGENTS:
+        raise typer.BadParameter(f"agent must be one of {', '.join(AGENTS)}")
+    try:
+        if agent == "claude-code":
+            plan = installers.install_claude(dry_run=dry_run, project=project, hook=True if hook is None else hook,
+                                             skill=skill, mcp=bool(mcp_server), force=force)
+        else:
+            plan = installers.install_codex(dry_run=dry_run, project=project, hook=bool(hook),
+                                            mcp=True if mcp_server is None else mcp_server)
+    except ValueError as exc:
+        err.print(f"tokensaver: {exc}", markup=False)
+        raise typer.Exit(2)
+    _show_plan(plan, dry_run, "updated")
+    if not dry_run and plan.changes:
+        err.print("Backups of changed files are next to them as *.tokensaver-bak. Undo with: tokensaver uninstall " + agent,
+                  markup=False)
+
+
+@app.command()
+def uninstall(
+    agent: str = typer.Argument(..., help="claude-code or codex"),
+    project: bool = typer.Option(False, "--project", help="Undo a --project install in this folder."),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Show the diff, write nothing."),
+) -> None:
+    """Remove everything `tokensaver install` added. Your own settings are left alone."""
+    from . import installers
+
+    if agent not in AGENTS:
+        raise typer.BadParameter(f"agent must be one of {', '.join(AGENTS)}")
+    try:
+        if agent == "claude-code":
+            plan = installers.uninstall_claude(project=project, dry_run=dry_run)
+        else:
+            plan = installers.uninstall_codex(project=project, dry_run=dry_run)
+    except ValueError as exc:
+        err.print(f"tokensaver: {exc}", markup=False)
+        raise typer.Exit(2)
+    _show_plan(plan, dry_run, "updated")
 
 
 if __name__ == "__main__":  # pragma: no cover

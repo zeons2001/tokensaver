@@ -3,7 +3,7 @@
     POST /v1/chat/completions   OpenAI Chat Completions (OpenAI, Gemini, OpenRouter, DeepSeek, Ollama)
     POST /v1/responses          OpenAI Responses API
     POST /v1/messages           Anthropic Messages passthrough
-    GET  /health, GET /stats
+    GET  /health, GET /stats, GET /dashboard
 
 Per-request headers:
     X-TokenSaver-Preset: safe | balanced | aggressive | off
@@ -24,7 +24,9 @@ import httpx
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 
+from . import __version__
 from .config import Config, Provider, get_config
+from .dashboard import add_dashboard_routes
 from .session import TransformResult, prefix_unchanged, transform_messages
 from .telemetry import CacheWatch, RequestRecord, Telemetry
 
@@ -94,7 +96,9 @@ def create_app(cfg: Config | None = None, transport: httpx.AsyncBaseTransport | 
         yield
         await client.aclose()
 
-    app = FastAPI(title="tokensaver proxy", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="tokensaver proxy", version=__version__, lifespan=lifespan)
+
+    add_dashboard_routes(app, tele)
 
     @app.get("/health")
     async def health() -> dict[str, Any]:

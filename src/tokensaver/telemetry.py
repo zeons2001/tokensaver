@@ -161,7 +161,8 @@ class Telemetry:
         with self._connect() as con:
             rows = con.execute(
                 f"""SELECT substr(timestamp,1,10) day, COUNT(*) n, SUM(raw_input_tokens) raw,
-                SUM(compressed_input_tokens) comp, SUM(tokens_saved) saved
+                SUM(compressed_input_tokens) comp, SUM(tokens_saved) saved, SUM(cached_tokens) cached,
+                SUM(guardrail_triggered) fallbacks
                 FROM requests {self._where(include_bench)} GROUP BY day ORDER BY day DESC LIMIT ?""",
                 (days,),
             ).fetchall()
@@ -184,6 +185,33 @@ class Telemetry:
         )
 
 
+    def recent(self, limit: int = 25, include_bench: bool = False) -> list[dict[str, Any]]:
+        with self._connect() as con:
+            rows = con.execute(
+                f"""SELECT timestamp, mode, provider, model, preset, raw_input_tokens raw, compressed_input_tokens comp,
+                tokens_saved saved, pct_saved, cached_tokens cached, compression_ms, guardrail_triggered fallback,
+                content_types_json FROM requests {self._where(include_bench)} ORDER BY timestamp DESC, rowid DESC LIMIT ?""",
+                (limit,),
+            ).fetchall()
+        out = []
+        for r in rows:
+            d = dict(r)
+            d["content_types"] = json.loads(d.pop("content_types_json") or "[]")
+            d["fallback"] = bool(d["fallback"])
+            out.append(d)
+        return out
+
+    def cache_stats(self, include_bench: bool = False) -> dict[str, Any]:
+        """Provider-reported cached input tokens as a share of the input tokens sent (proxy traffic only)."""
+        with self._connect() as con:
+            row = con.execute(
+                f"""SELECT COUNT(*) n, COALESCE(SUM(cached_tokens),0) cached, COALESCE(SUM(compressed_input_tokens),0) sent
+                FROM requests {self._where(include_bench, "mode = 'proxy'")}"""
+            ).fetchone()
+        d = dict(row)
+        d["hit_rate_pct"] = round(100.0 * d["cached"] / d["sent"], 2) if d["sent"] else None
+        return d
+
     def export_json(self, include_bench: bool = False) -> dict[str, Any]:
         """Everything `tokensaver gain --format json` can show, in one document."""
         return {
@@ -205,3 +233,13 @@ class CacheWatch:
         if prev and prev[0] > 0 and cached_tokens < prev[0] * 0.5 and time.time() - prev[1] < 300:
             return f"cache_regression: cached tokens fell {prev[0]} -> {cached_tokens} with an unchanged prefix"
         return None
+
+
+def log_pipeline_result(mode: str, r: Any, cfg: Config | None = None) -> str | None:
+    """Log one compress/wrap result. Best effort: telemetry never breaks the caller."""
+    tele = Telemetry(cfg=cfg)
+    return tele.log(RequestRecord(
+        mode=mode, preset=r.preset, raw_input_tokens=r.raw_tokens, compressed_input_tokens=r.compressed_tokens,
+        compression_ms=r.compression_ms, guardrail_triggered=r.guardrail_triggered, content_types=[r.content_type],
+        events=r.notes, payload_raw=r.original, payload_compressed=r.text,
+    ))
