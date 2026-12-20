@@ -35,6 +35,11 @@ Use `--preset safe` when you are debugging something subtle and want more contex
 commands whose full output you need verbatim (generating a file, printing source
 code you are about to edit).
 
+If the tokensaver hook is installed (`tokensaver install claude-code`), this already
+happens for you: you'll see `tokensaver wrap --` in front of test, build and install
+commands. Don't remove it. If the `tokensaver` MCP server is connected, its
+`run_command` and `compress_file` tools do the same job as `wrap` and `compress`.
+
 If tokensaver isn't installed, get the same effect by hand:
 
 - `pytest -q --tb=short -x` or `pytest --lf` instead of a full verbose run
