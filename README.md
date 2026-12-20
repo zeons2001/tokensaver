@@ -14,13 +14,17 @@ time. tokensaver strips that out before it reaches the model. Every compressor i
 checked by a guard: if a file:line, error name, error code or assertion would go
 missing, the raw text goes through untouched.
 
-Two ways to use it:
+Ways to use it:
 
 - **`tokensaver wrap -- pytest`**: run a command and get compressed output. Works with
   any agent or chat app, including subscription apps with no API access.
+- **`tokensaver install claude-code`**: a hook so Claude Code does that by itself for
+  test runs, builds, installs and `git diff`. Also works for Codex.
+- **`tokensaver mcp`**: an MCP server, so any MCP client can call the compressor as a tool.
 - **`tokensaver proxy`**: a local OpenAI-compatible endpoint. Point your SDK or agent at
   `http://127.0.0.1:8787/v1` and every request is compressed on the way out. Works with
   OpenAI, Gemini, OpenRouter, DeepSeek, Ollama, and Anthropic's `/v1/messages`.
+- **`tokensaver dashboard`**: a local page showing what you've saved.
 
 ## Measured results
 
@@ -124,8 +128,8 @@ cd tokensaver
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 python -m pip install -U pip
-pip install -e ".[dev]"
-pytest                                 # 66 tests, all offline
+pip install -e ".[dev,mcp]"           # drop ",mcp" if you don't need the MCP server
+pytest                                 # 110 tests, all offline
 ```
 
 macOS / Linux: same commands with `python3 -m venv .venv` and `source .venv/bin/activate`.
@@ -211,6 +215,86 @@ buffering. For providers that support it (OpenAI, OpenRouter, DeepSeek) the prox
 `stream_options: {"include_usage": true}`, so real token and `cached_tokens` counts come
 back and get logged. `GET /stats` returns the same numbers as `tokensaver gain`.
 
+## Let your agent use it automatically
+
+### Claude Code
+
+```powershell
+tokensaver install claude-code --dry-run    # see exactly what would change
+tokensaver install claude-code              # hook + skill in %USERPROFILE%\.claude
+tokensaver install claude-code --mcp        # also register the MCP server
+tokensaver uninstall claude-code            # undo all of it
+```
+
+This adds a `PreToolUse` hook to `~/.claude/settings.json`. When Claude is about to run a
+noisy command (pytest, npm/pnpm/yarn test, build and install, cargo, go test, mvn, gradle,
+dotnet, make, docker build, `git diff`), the hook rewrites it to
+`tokensaver wrap -- <the same command>`. Commands with pipes, redirects, `&&` or `;` are
+left alone, because there the output was already narrowed on purpose. Set
+`TOKENSAVER_HOOK=off` to switch it off for a session.
+
+The hook never approves anything. Claude Code still checks its permission rules, but
+against the rewritten command. So if you had allowed `Bash(pytest:*)`, the installer adds
+`Bash(tokensaver wrap -- pytest:*)` next to it, so nothing that ran without asking before
+starts asking now. Those mirrored rules are the only permission change, and uninstall
+removes them.
+
+Every file it touches gets a `.tokensaver-bak` copy first. Running install twice changes
+nothing the second time. If you edited the skill yourself, it is left alone unless you
+pass `--force`.
+
+`--project` writes to `.claude/settings.json` and `.mcp.json` in the current folder
+instead, for a whole team. Claude Code ignores hooks in a project's `.claude` folder until
+you trust that folder, so open it in Claude Code once and accept the prompt.
+
+### Codex
+
+```powershell
+tokensaver install codex            # MCP server in %USERPROFILE%\.codex\config.toml
+tokensaver install codex --hook     # also the command-rewriting hook (read below first)
+tokensaver uninstall codex
+```
+
+By default this only registers the MCP server, inside a marked block in `config.toml`
+that uninstall removes cleanly. The hook is opt-in for a reason: Codex only accepts a
+rewritten command together with an "allow" decision, so a wrapped test run or install
+skips Codex's approval prompt. Only add `--hook` if you're fine with those commands
+running without being asked. Codex also asks you to trust new hooks: open `/hooks` in
+Codex after installing.
+
+## MCP server
+
+```powershell
+pip install -e ".[mcp]"
+tokensaver mcp                      # stdio; your MCP client starts this for you
+claude mcp add --scope user tokensaver -- tokensaver mcp
+```
+
+Tools:
+
+| Tool | What it does |
+|---|---|
+| `run_command` | Runs a command without a shell (`pytest -q`, `npm test`, `git diff`) and returns the exit code plus compressed output |
+| `compress_text` | Compresses a log, diff, JSON payload or prompt you already have |
+| `compress_file` | Same, for a file on disk (up to 20 MB), instead of reading it whole |
+| `token_savings` | Today's and total savings as JSON |
+
+The server sends short instructions telling the model when to use `run_command` and when
+not to (when it needs output verbatim). `run_command` is marked as not read-only, so
+clients that ask before running tools will still ask.
+
+## Dashboard
+
+```powershell
+tokensaver dashboard        # opens http://127.0.0.1:8788/dashboard
+```
+
+The proxy serves the same page at `http://127.0.0.1:8787/dashboard`. It shows tokens saved
+per day, savings by content type, the provider cache hit rate (cached input tokens as a
+share of what the proxy sent, so proxy traffic only), guardrail fallbacks and the last 25
+requests. Every chart has a table view. It reads the local SQLite telemetry, makes no
+outside requests, and follows your system's light or dark mode.
+
 ## Presets
 
 | | safe | balanced | aggressive |
@@ -251,7 +335,8 @@ the compressed one.
 `.claude/skills/token-saver/SKILL.md` teaches Claude Code (and anything else that reads
 skills) to run noisy commands through `tokensaver wrap`, read files narrowly, write lean
 prompts and keep the cacheable prefix stable. It's picked up automatically when you work
-inside this repo. Copy the folder to `~/.claude/skills/` to use it everywhere.
+inside this repo, and `tokensaver install claude-code` puts it in `~/.claude/skills/` so
+it works everywhere.
 
 ## Project layout
 
@@ -275,8 +360,14 @@ tokensaver/
     output_control.py                   patch-only / no-filler directive
     telemetry.py                        SQLite log and gain analytics
     proxy.py                            FastAPI proxy
-    cli.py                              compress, wrap, proxy, gain, bench
-  tests/                                66 tests (proxy and telemetry run against a mocked upstream)
+    runner.py                           run a command and compress its output (wrap, MCP)
+    hooks.py                            PreToolUse hooks for Claude Code and Codex (stdlib only)
+    installers.py                       tokensaver install / uninstall
+    mcp_server.py                       MCP tools: run_command, compress_text, compress_file, token_savings
+    dashboard.py                        /dashboard page and its data endpoint
+    data/                               dashboard.html, bundled copy of the skill
+    cli.py                              compress, wrap, proxy, gain, bench, mcp, dashboard, install
+  tests/                                110 tests (proxy, MCP and telemetry run offline)
   tokensaver.yaml                       config with comments
   .env.example
 ```
@@ -301,16 +392,14 @@ stored only if you set `telemetry.debug_store_payloads: true`.
 
 ## Roadmap
 
+Done in 0.2: MCP server, hook installers for Claude Code and Codex, local dashboard.
+
 - **Router:** learn tier thresholds from your own telemetry (which requests needed the
   flagship model), and add a cost ceiling per session.
-- **MCP server:** expose `compress`, `wrap` and `gain` as MCP tools so agents can call
-  them directly.
-- **Hook installers:** `tokensaver install claude-code` / `codex` to set up the hooks
-  that pipe tool output through tokensaver automatically.
-- **Dashboard:** a small local page on the proxy (`/dashboard`) with savings over time,
-  cache hit rate and fallbacks.
 - **More compressors:** Go test, JUnit XML, Docker build, Terraform plan, Kubernetes
   events.
+- **More agents:** installers for Gemini CLI, Cursor and Aider once their hook APIs can
+  rewrite a command without auto-approving it.
 - **Rust core:** Layer 1 is pure functions with no I/O, so it can be ported to Rust
   (PyO3) if latency ever matters.
 

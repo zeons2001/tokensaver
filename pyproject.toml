@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tokensaver"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local-first token saver for LLM coding agents and APIs: compresses logs, diffs, JSON and chat history before they hit the model."
 readme = "README.md"
 license = { text = "MIT" }
@@ -21,15 +21,17 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+mcp = ["mcp>=2.3,<3"]
 
 [project.scripts]
 tokensaver = "tokensaver.cli:app"
+tokensaver-hook = "tokensaver.hooks:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-tokensaver = ["default_config.yaml"]
+tokensaver = ["default_config.yaml", "data/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
