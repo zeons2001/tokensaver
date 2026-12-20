@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tokensaver dashboard</title>
+<link rel="icon" href="data:,">
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface-1: #ffffff;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --ring: rgba(11,11,11,0.10);
+  --series-1: #257de0;
+  --series-1-hover: #1b64be;
+  --good-text: #006c10;
+  --critical: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface-1: #191919;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --ring: rgba(255,255,255,0.10);
+    --series-1: #338ced;
+    --series-1-hover: #6aabf1;
+    --good-text: #53c556;
+    --critical: #dc3c3d;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
+  --series-1: #338ced; --series-1-hover: #6aabf1; --good-text: #53c556; --critical: #dc3c3d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root {
+  min-height: 100vh; background: var(--page); color: var(--text-primary);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding: 28px clamp(16px, 4vw, 48px) 48px;
+}
+.wrap { max-width: 1120px; margin: 0 auto; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+h1 { font-size: 18px; font-weight: 600; margin: 0; }
+h1 small { font-weight: 400; color: var(--text-secondary); font-size: 13px; margin-left: 8px; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.seg { display: inline-flex; border: 1px solid var(--ring); border-radius: 8px; overflow: hidden; background: var(--surface-1); }
+.seg button { font: inherit; border: 0; background: transparent; color: var(--text-secondary); padding: 6px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { color: var(--text-primary); background: var(--grid); font-weight: 600; }
+.seg button:focus-visible, .linkbtn:focus-visible, label:focus-within { outline: 2px solid var(--series-1); outline-offset: 2px; }
+label.check { display: inline-flex; gap: 6px; align-items: center; color: var(--text-secondary); cursor: pointer; }
+.status { color: var(--text-secondary); font-size: 12px; }
+.card { background: var(--surface-1); border: 1px solid var(--ring); border-radius: 12px; padding: 20px; }
+.top { display: grid; grid-template-columns: minmax(240px, 1fr) 2fr; gap: 16px; margin-bottom: 16px; }
+.hero-label, .tile-label { color: var(--text-secondary); font-size: 13px; }
+.hero-value { font-size: 52px; font-weight: 600; line-height: 1.1; margin: 6px 0 4px; letter-spacing: -0.01em; }
+.hero-sub { color: var(--text-secondary); }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tile-value { font-size: 24px; font-weight: 600; margin-top: 4px; }
+.tile-note { color: var(--text-secondary); font-size: 12px; }
+.grid2 { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; margin-bottom: 16px; }
+@media (max-width: 860px) { .top, .grid2 { grid-template-columns: 1fr; } }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+h2 { font-size: 14px; font-weight: 600; margin: 0; }
+.sub { color: var(--text-secondary); font-size: 12px; margin-top: 2px; }
+.linkbtn { font: inherit; font-size: 12px; background: none; border: 0; color: var(--text-secondary); cursor: pointer; text-decoration: underline; padding: 0; }
+svg { display: block; width: 100%; overflow: visible; }
+svg text { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+.gridline { stroke: var(--grid); stroke-width: 1; }
+.baseline { stroke: var(--axis); stroke-width: 1; }
+.bar { fill: var(--series-1); }
+.hit { fill: transparent; cursor: default; outline: none; }
+.hit:hover + .bar, .hit:focus + .bar, .bar.on { fill: var(--series-1-hover); }
+.vlabel { fill: var(--text-primary); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { color: var(--text-secondary); font-weight: 500; font-size: 12px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; }
+.flag { color: var(--critical); font-weight: 600; }
+.empty { color: var(--text-secondary); padding: 24px 0; text-align: center; }
+code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; background: var(--grid); padding: 1px 5px; border-radius: 4px; }
+#tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--ring); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.12);
+  display: none; min-width: 150px; }
+#tip b { display: block; margin-bottom: 4px; }
+#tip .row { display: flex; justify-content: space-between; gap: 16px; color: var(--text-secondary); }
+#tip .row span:last-child { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.loading { opacity: .55; transition: opacity .15s; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap" id="app">
+  <header>
+    <h1>tokensaver <small id="ver"></small></h1>
+    <div class="filters" role="group" aria-label="Filters">
+      <div class="seg" role="group" aria-label="Date range">
+        <button type="button" data-days="7">7 days</button>
+        <button type="button" data-days="30">30 days</button>
+        <button type="button" data-days="90">90 days</button>
+      </div>
+      <label class="check"><input type="checkbox" id="bench"> Include benchmark runs</label>
+      <span class="status" id="status" aria-live="polite"></span>
+    </div>
+  </header>
+
+  <section class="top">
+    <div class="card">
+      <div class="hero-label">Tokens saved, all time</div>
+      <div class="hero-value" id="hero">-</div>
+      <div class="hero-sub" id="hero-sub"></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Tokens saved per day</h2><div class="sub" id="daily-sub"></div></div>
+        <button class="linkbtn" type="button" data-toggle="daily">Show table</button>
+      </div>
+      <div id="daily"></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Saved by content type</h2><div class="sub">Requests that mixed types are split evenly</div></div>
+        <button class="linkbtn" type="button" data-toggle="types">Show table</button>
+      </div>
+      <div id="types"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h2>Recent requests</h2><div class="sub">Newest first. Only token counts are stored, never prompt text (unless debug_store_payloads is on).</div></div></div>
+    <div class="scroll" id="recent"></div>
+  </section>
+</div>
+<div id="tip" role="status"></div>
+</div>
+
+<script>
+(() => {
+  const state = { days: 30, bench: false, data: null, table: { daily: false, types: false } };
+  try { const s = JSON.parse(localStorage.getItem("tokensaver-dash") || "{}"); if (s.days) state.days = s.days; state.bench = !!s.bench; } catch (e) {}
+  const $ = (s) => document.querySelector(s);
+  const NS = "http://www.w3.org/2000/svg";
+  const fmt = new Intl.NumberFormat("en-US");
+  const compact = (n) => {
+    const a = Math.abs(n);
+    if (a >= 1e9) return (n / 1e9).toFixed(a >= 1e10 ? 0 : 1).replace(/\.0$/, "") + "B";
+    if (a >= 1e6) return (n / 1e6).toFixed(a >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M";
+    if (a >= 1e3) return (n / 1e3).toFixed(a >= 1e4 ? 0 : 1).replace(/\.0$/, "") + "K";
+    return String(Math.round(n));
+  };
+  const usd = (v) => v == null ? "n/a" : "$" + (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toFixed(4));
+  const pct = (v) => v == null ? "n/a" : (Math.round(v * 10) / 10) + "%";
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const el = (tag, attrs = {}, parent) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+
+  // Tooltip shared by both charts; keyboard focus shows the same content as hover.
+  const tip = $("#tip");
+  function showTip(evt, title, rows) {
+    tip.innerHTML = `<b>${esc(title)}</b>` + rows.map(([k, v]) => `<div class="row"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("");
+    tip.style.display = "block";
+    let x, y;
+    if (evt.clientX != null && evt.type.startsWith("mouse")) { x = evt.clientX; y = evt.clientY; }
+    else { const r = evt.target.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top; }
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, x + 12)) + "px";
+    tip.style.top = Math.max(8, y - h - 12) + "px";
+  }
+  const hideTip = () => { tip.style.display = "none"; };
+
+  // Rounded data-end anchored to the baseline: 4px radius on the far end only.
+  function barPath(x, y, w, h, horizontal) {
+    const r = Math.min(4, horizontal ? h / 2 : w / 2, horizontal ? w : h);
+    if (h <= 0 || w <= 0) return "";
+    if (!horizontal) return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+    return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+  }
+  function niceMax(v) {
+    if (v <= 0) return 1;
+    const p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
+  }
+
+  function dailyChart(host, rows) {
+    host.innerHTML = "";
+    if (!rows.some((r) => r.n > 0)) { host.innerHTML = `<div class="empty">Nothing logged in this range yet.</div>`; return; }
+    const W = host.clientWidth || 600, H = 220, padL = 44, padR = 8, padT = 10, padB = 26;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img",
+      "aria-label": `Tokens saved per day, last ${rows.length} days` }, host);
+    const max = niceMax(Math.max(...rows.map((r) => r.saved)));
+    const ph = H - padT - padB, pw = W - padL - padR;
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + ph - (ph * i) / 4;
+      el("line", { x1: padL, x2: W - padR, y1: y, y2: y, class: i ? "gridline" : "baseline" }, svg);
+      el("text", { x: padL - 8, y: y + 4, "text-anchor": "end" }, svg).textContent = compact((max * i) / 4);
+    }
+    const slot = pw / rows.length, bw = Math.max(2, Math.min(24, slot - 2));
+    const every = Math.ceil(rows.length / Math.max(2, Math.floor(pw / 70)));
+    rows.forEach((r, i) => {
+      const x = padL + i * slot + (slot - bw) / 2, h = (ph * r.saved) / max;
+      const hit = el("rect", { x: padL + i * slot, y: padT, width: slot, height: ph, class: "hit", tabindex: 0,
+        "aria-label": `${r.day}: ${fmt.format(r.saved)} tokens saved` }, svg);
+      const bar = el("path", { d: barPath(x, padT + ph - h, bw, h, false), class: "bar" }, svg);
+      const rowsTip = [["Saved", fmt.format(r.saved)], ["Raw", fmt.format(r.raw)], ["Sent", fmt.format(r.comp)],
+        ["Requests", fmt.format(r.n)], ["Fallbacks", fmt.format(r.fallbacks)]];
+      const on = (e) => { bar.classList.add("on"); showTip(e, r.day, rowsTip); };
+      const off = () => { bar.classList.remove("on"); hideTip(); };
+      hit.addEventListener("mousemove", on); hit.addEventListener("focus", on);
+      hit.addEventListener("mouseleave", off); hit.addEventListener("blur", off);
+      const last = i === rows.length - 1;
+      if (last || (i % every === 0 && rows.length - 1 - i >= every * 0.75)) {
+        el("text", { x: padL + i * slot + slot / 2, y: H - 8, "text-anchor": "middle" }, svg).textContent = r.day.slice(5);
+      }
+    });
+  }
+
+  function typesChart(host, rows) {
+    host.innerHTML = "";
+    rows = rows.filter((r) => r.saved > 0).slice(0, 8);
+    if (!rows.length) { host.innerHTML = `<div class="empty">Nothing compressed yet.</div>`; return; }
+    const W = host.clientWidth || 400, rowH = 30, padL = 84, padR = 56, H = rows.length * rowH + 4;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Tokens saved by content type" }, host);
+    const max = Math.max(...rows.map((r) => r.saved)), pw = W - padL - padR, bh = 16;
+    el("line", { x1: padL, x2: padL, y1: 0, y2: H, class: "baseline" }, svg);
+    rows.forEach((r, i) => {
+      const y = i * rowH + (rowH - bh) / 2, w = Math.max(1, (pw * r.saved) / max);
+      el("text", { x: padL - 8, y: y + bh / 2 + 4, "text-anchor": "end" }, svg).textContent = r.type;
+      const hit = el("rect", { x: 0, y: i * rowH, width: W, height: rowH, class: "hit", tabindex: 0,
+        "aria-label": `${r.type}: ${fmt.format(r.saved)} tokens saved, ${pct(r.pct_saved)}` }, svg);
+      const bar = el("path", { d: barPath(padL, y, w, bh, true), class: "bar" }, svg);
+      el("text", { x: padL + w + 6, y: y + bh / 2 + 4, class: "vlabel" }, svg).textContent = compact(r.saved);
+      const tipRows = [["Saved", fmt.format(r.saved)], ["Raw", fmt.format(r.raw)], ["Share saved", pct(r.pct_saved)], ["Requests", fmt.format(r.n)]];
+      const on = (e) => { bar.classList.add("on"); showTip(e, r.type, tipRows); };
+      const off = () => { bar.classList.remove("on"); hideTip(); };
+      hit.addEventListener("mousemove", on); hit.addEventListener("focus", on);
+      hit.addEventListener("mouseleave", off); hit.addEventListener("blur", off);
+    });
+  }
+
+  function table(cols, rows) {
+    const head = cols.map((c) => `<th class="${c.num ? "num" : ""}">${esc(c.label)}</th>`).join("");
+    const body = rows.map((r) => "<tr>" + cols.map((c) => `<td class="${c.num ? "num" : ""}">${c.html ? c.html(r) : esc(c.get(r))}</td>`).join("") + "</tr>").join("");
+    return `<div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+
+  function render() {
+    const d = state.data;
+    document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.days === state.days)));
+    $("#bench").checked = state.bench;
+    if (!d) return;
+    if (!d.enabled) { $("#app").innerHTML = `<div class="card empty">Telemetry is turned off in tokensaver.yaml, so there is nothing to show.</div>`; return; }
+    $("#ver").textContent = "v" + d.version;
+    const t = d.total, today = d.today, cache = d.cache;
+    $("#hero").textContent = compact(t.saved);
+    $("#hero-sub").textContent = t.raw ? `${pct(t.pct_saved)} of ${fmt.format(t.raw)} raw tokens, across ${fmt.format(t.n)} requests` : "No requests logged yet.";
+    const tiles = [
+      ["Saved today (UTC)", compact(today.saved), today.n ? `${fmt.format(today.n)} request${today.n === 1 ? "" : "s"}` : "no requests yet"],
+      ["Dollars saved", usd(t.usd_saved), t.usd_saved == null ? "set pricing for your model" : "estimated, input side"],
+      ["Cache hit rate", pct(cache.hit_rate_pct), cache.n ? `cached / sent, ${fmt.format(cache.n)} proxy requests` : "proxy traffic only"],
+      ["Guardrail fallbacks", fmt.format(t.fallbacks), "raw text kept on purpose"],
+      ["Avg compression time", (t.avg_ms ?? 0) + " ms", "per request"],
+      ["5-hour windows saved", t.five_hour_windows_saved == null ? "n/a" : String(t.five_hour_windows_saved), t.five_hour_windows_saved == null ? "set quota.five_hour_tokens" : "of your plan's budget"],
+    ];
+    $("#tiles").innerHTML = tiles.map(([l, v, n]) => `<div class="card"><div class="tile-label">${esc(l)}</div><div class="tile-value">${esc(v)}</div><div class="tile-note">${esc(n)}</div></div>`).join("");
+
+    const sum = d.daily.reduce((a, r) => a + r.saved, 0);
+    $("#daily-sub").textContent = `${fmt.format(sum)} tokens in the last ${d.days} days`;
+    if (state.table.daily) {
+      $("#daily").innerHTML = table([
+        { label: "Day", get: (r) => r.day }, { label: "Requests", num: 1, get: (r) => fmt.format(r.n) },
+        { label: "Raw", num: 1, get: (r) => fmt.format(r.raw) }, { label: "Sent", num: 1, get: (r) => fmt.format(r.comp) },
+        { label: "Saved", num: 1, get: (r) => fmt.format(r.saved) }, { label: "Fallbacks", num: 1, get: (r) => fmt.format(r.fallbacks) },
+      ], d.daily.slice().reverse().filter((r) => r.n));
+    } else dailyChart($("#daily"), d.daily);
+    if (state.table.types) {
+      $("#types").innerHTML = table([
+        { label: "Type", get: (r) => r.type }, { label: "Requests", num: 1, get: (r) => fmt.format(r.n) },
+        { label: "Raw", num: 1, get: (r) => fmt.format(r.raw) }, { label: "Saved", num: 1, get: (r) => fmt.format(r.saved) },
+        { label: "Saved %", num: 1, get: (r) => pct(r.pct_saved) },
+      ], d.by_type);
+    } else typesChart($("#types"), d.by_type);
+    document.querySelectorAll("[data-toggle]").forEach((b) => { b.textContent = state.table[b.dataset.toggle] ? "Show chart" : "Show table"; });
+
+    $("#recent").innerHTML = d.recent.length ? table([
+      { label: "Time (UTC)", get: (r) => r.timestamp.replace("T", " ").replace("+00:00", "") },
+      { label: "Mode", get: (r) => r.mode }, { label: "Model", get: (r) => r.model || "-" },
+      { label: "Type", get: (r) => (r.content_types || []).join(", ") || "-" }, { label: "Preset", get: (r) => r.preset || "-" },
+      { label: "Raw", num: 1, get: (r) => fmt.format(r.raw) }, { label: "Sent", num: 1, get: (r) => fmt.format(r.comp) },
+      { label: "Saved", num: 1, get: (r) => pct(r.pct_saved) }, { label: "Cached", num: 1, get: (r) => fmt.format(r.cached) },
+      { label: "Guard", html: (r) => r.fallback ? `<span class="flag">fallback</span>` : "ok" },
+    ], d.recent) : `<div class="empty">No requests yet. Try <code>tokensaver wrap -- pytest -q</code> or send traffic through the proxy.</div>`;
+  }
+
+  async function load() {
+    const app = $("#app");
+    if (state.data) app.classList.add("loading");
+    try {
+      const r = await fetch(`/dashboard/data?days=${state.days}&include_bench=${state.bench}`, { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      state.data = await r.json();
+      $("#status").textContent = "Updated " + new Date().toLocaleTimeString();
+    } catch (e) {
+      $("#status").textContent = "Could not load data (" + e.message + "). Is tokensaver still running?";
+    }
+    app.classList.remove("loading");
+    render();
+  }
+  const save = () => { try { localStorage.setItem("tokensaver-dash", JSON.stringify({ days: state.days, bench: state.bench })); } catch (e) {} };
+
+  document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => { state.days = +b.dataset.days; save(); load(); }));
+  $("#bench").addEventListener("change", (e) => { state.bench = e.target.checked; save(); load(); });
+  document.querySelectorAll("[data-toggle]").forEach((b) => b.addEventListener("click", () => { state.table[b.dataset.toggle] = !state.table[b.dataset.toggle]; render(); }));
+  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 120); });
+  render(); load();
+  setInterval(() => { if (!document.hidden) load(); }, 15000);
+})();
+</script>
+</body>
+</html>
