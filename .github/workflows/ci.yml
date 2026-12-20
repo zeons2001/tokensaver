@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install
-        run: pip install -e ".[dev]"
+        run: pip install -e ".[dev,mcp]"
       - name: Fixtures are up to date
         run: |
           python benchmarks/fixtures/generate_fixtures.py
