@@ -1,0 +1,2 @@
+# Fixtures contain \r progress frames and exact bytes; never let git rewrite them.
+benchmarks/fixtures/* -text

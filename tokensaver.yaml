@@ -1,0 +1,156 @@
+# tokensaver config. Copy this file next to where you run tokensaver, or point
+# TOKENSAVER_CONFIG at it. Anything you leave out falls back to the defaults.
+
+default_preset: balanced
+
+tokenizer:
+  # o200k_base matches GPT-4o / GPT-4.1 / o-series / GPT-5+ models.
+  # Other providers tokenize differently; live runs use the provider's own usage numbers.
+  encoding: o200k_base
+
+presets:
+  safe:
+    diff_context: 3          # unchanged lines kept around each change
+    json_keep_items: 5       # representative items kept per repeated array
+    log_context: 3           # lines kept around each error line in generic build logs
+    frame_source_context: -1 # -1 = keep full source for user stack frames
+    prompt_normalize: false
+    prompt_aggressive: false
+    drop_diff_index_lines: false
+  balanced:
+    diff_context: 1
+    json_keep_items: 3
+    log_context: 2
+    frame_source_context: 2
+    prompt_normalize: true
+    prompt_aggressive: false
+    drop_diff_index_lines: true
+  aggressive:
+    diff_context: 0
+    json_keep_items: 2
+    log_context: 1
+    frame_source_context: 0
+    prompt_normalize: true
+    prompt_aggressive: true
+    drop_diff_index_lines: true
+
+guardrails:
+  # Abort and forward the raw text if non-log text shrinks more than this.
+  max_drop_ratio_non_log: 0.92
+  # Don't bother compressing tiny inputs.
+  min_chars: 400
+
+cache:
+  # Messages at the start of the conversation that are never touched.
+  # "auto" = every leading system/developer message plus anything up to the last
+  # message carrying an Anthropic-style cache_control marker.
+  prefix: auto
+  # Extra leading non-system messages to treat as static (project rules etc).
+  static_prefix_messages: 0
+
+dedup:
+  enabled: true
+  min_tokens: 150            # only dedup blocks at least this big
+
+ledger:
+  enabled: false
+  min_messages: 14
+
+# Never pay for an LLM summary unless it saves at least this many times its own cost.
+llm_summary_min_ratio: 3.0
+
+router:
+  enabled: false
+  # Only requests that ask for this model name get routed.
+  auto_model: tokensaver-auto
+  tiers:
+    fast:
+      model: gpt-6-luna
+      reasoning_effort: low
+    balanced:
+      model: gpt-6.1-sol
+      reasoning_effort: medium
+    flagship:
+      model: gpt-6.3-astra
+      reasoning_effort: high
+  thresholds:
+    flagship_score: 6
+    balanced_score: 3
+
+output_control:
+  enabled: false
+  patch_only: true
+  no_filler: true
+
+providers:
+  openai:
+    kind: openai
+    stream_usage: true   # accepts stream_options.include_usage
+    base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+  gemini:
+    kind: openai
+    stream_usage: false   # accepts stream_options.include_usage
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: GEMINI_API_KEY
+  openrouter:
+    kind: openai
+    stream_usage: true   # accepts stream_options.include_usage
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+  deepseek:
+    kind: openai
+    stream_usage: true   # accepts stream_options.include_usage
+    base_url: https://api.deepseek.com/v1
+    api_key_env: DEEPSEEK_API_KEY
+  ollama:
+    kind: openai
+    stream_usage: false   # accepts stream_options.include_usage
+    base_url: http://localhost:11434/v1
+    api_key_env: null
+  anthropic:
+    kind: anthropic
+    base_url: https://api.anthropic.com/v1
+    api_key_env: ANTHROPIC_API_KEY
+
+# First match wins. "provider/model" style names go to OpenRouter.
+routes:
+  - { match: "gemini-*", provider: gemini }
+  - { match: "deepseek-*", provider: deepseek }
+  - { match: "claude-*", provider: anthropic }
+  - { match: "ollama/*", provider: ollama }
+  - { match: "*/*", provider: openrouter }
+  - { match: "*", provider: openai }
+
+# USD per 1M tokens, standard tier, short-context rate. Checked 2026-12-21 against
+# the providers' pricing pages; prices change, so check before you rely on them.
+# Models not listed here show "n/a" for cost instead of a guess.
+pricing:
+  gpt-6.3-astra:     { input: 8.00,  cached_input: 0.40,  output: 40.00 }  # up to 272K input tokens
+  gpt-6.1-sol:       { input: 2.00,  cached_input: 0.10,  output: 10.00 }
+  gpt-6.1-terra:     { input: 1.00,  cached_input: 0.05,  output: 5.00 }
+  gpt-6-luna:        { input: 0.10,  cached_input: 0.01,  output: 0.50 }
+  gpt-4o-mini:       { input: 0.15,  cached_input: 0.075, output: 0.60 }  # deprecated, still listed
+  gemini-2.5-flash:  { input: 0.30,  cached_input: 0.03,  output: 2.50 }
+  gemini-2.5-pro:    { input: 1.25,  cached_input: 0.125, output: 10.00 } # up to 200K input tokens
+  claude-opus-5-5:   { input: 4.00,  cached_input: 0.20,  output: 20.00 }
+  claude-sonnet-5-5: { input: 2.00,  cached_input: 0.10,  output: 10.00 }
+  deepseek-v4-flash: { input: 0.30,  cached_input: 0.006, output: 1.20 }  # peak rate, off-peak is half
+
+quota:
+  # Rough token budget of one 5-hour window on your plan, used by `tokensaver gain`.
+  five_hour_tokens: null
+
+telemetry:
+  enabled: true
+  path: ~/.tokensaver/telemetry.db
+  debug_store_payloads: false
+
+proxy:
+  host: 127.0.0.1
+  port: 8787
+  timeout_s: 600
+  # Add stream_options.include_usage to streaming chat requests (for providers with
+  # stream_usage: true) so real token and cached-token counts come back. The extra
+  # usage-only chunk at the end is standard; set false if an old client chokes on it.
+  inject_stream_usage: true
