@@ -148,4 +148,5 @@ def test_cli_install_dry_run_and_bad_agent(home):
 
 def test_bundled_skill_matches_the_repo_copy():
     repo = Path(__file__).resolve().parents[1] / ".claude" / "skills" / "token-saver" / "SKILL.md"
-    assert installers.skill_text() == repo.read_bytes().decode("utf-8")
+    # read_text on both sides: a Windows checkout may have turned LF into CRLF
+    assert installers.skill_text() == repo.read_text(encoding="utf-8")
