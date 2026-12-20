@@ -1,0 +1,1653 @@
+{
+  "object": "list",
+  "url": "/v1/charges",
+  "has_more": true,
+  "total_count": 1342,
+  "data": [
+    {
+      "id": "txn_0001",
+      "object": "charge",
+      "customer_id": "cus_07919",
+      "amount": 57.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-02T09:13:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "4241"
+      },
+      "metadata": {
+        "order_id": "ord_9001",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0002",
+      "object": "charge",
+      "customer_id": "cus_15838",
+      "amount": 94.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-03T10:26:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "8482"
+      },
+      "metadata": {
+        "order_id": "ord_9002",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0003",
+      "object": "charge",
+      "customer_id": "cus_23757",
+      "amount": 131.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-04T11:39:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "2723"
+      },
+      "metadata": {
+        "order_id": "ord_9003",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0004",
+      "object": "charge",
+      "customer_id": "cus_31676",
+      "amount": 168.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-05T12:52:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "6964"
+      },
+      "metadata": {
+        "order_id": "ord_9004",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0005",
+      "object": "charge",
+      "customer_id": "cus_39595",
+      "amount": 205.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-06T13:05:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "1205"
+      },
+      "metadata": {
+        "order_id": "ord_9005",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0006",
+      "object": "charge",
+      "customer_id": "cus_47514",
+      "amount": 42.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-07T14:18:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "5446"
+      },
+      "metadata": {
+        "order_id": "ord_9006",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0007",
+      "object": "charge",
+      "customer_id": "cus_55433",
+      "amount": 79.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-08T15:31:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "9687"
+      },
+      "metadata": {
+        "order_id": "ord_9007",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0008",
+      "object": "charge",
+      "customer_id": "cus_63352",
+      "amount": 116.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-09T16:44:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "3928"
+      },
+      "metadata": {
+        "order_id": "ord_9008",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0009",
+      "object": "charge",
+      "customer_id": "cus_71271",
+      "amount": 153.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-10T17:57:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "8169"
+      },
+      "metadata": {
+        "order_id": "ord_9009",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0010",
+      "object": "charge",
+      "customer_id": "cus_79190",
+      "amount": 190.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-11T18:10:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "2410"
+      },
+      "metadata": {
+        "order_id": "ord_9010",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0011",
+      "object": "charge",
+      "customer_id": "cus_87109",
+      "amount": 27.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-12T19:23:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "6651"
+      },
+      "metadata": {
+        "order_id": "ord_9011",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0012",
+      "object": "charge",
+      "customer_id": "cus_95028",
+      "amount": 64.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-13T08:36:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "0892"
+      },
+      "metadata": {
+        "order_id": "ord_9012",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0013",
+      "object": "charge",
+      "customer_id": "cus_02947",
+      "amount": 101.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-14T09:49:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "5133"
+      },
+      "metadata": {
+        "order_id": "ord_9013",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0014",
+      "object": "charge",
+      "customer_id": "cus_10866",
+      "amount": 138.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-15T10:02:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "9374"
+      },
+      "metadata": {
+        "order_id": "ord_9014",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0015",
+      "object": "charge",
+      "customer_id": "cus_18785",
+      "amount": 175.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-16T11:15:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "3615"
+      },
+      "metadata": {
+        "order_id": "ord_9015",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0016",
+      "object": "charge",
+      "customer_id": "cus_26704",
+      "amount": 212.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-17T12:28:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "7856"
+      },
+      "metadata": {
+        "order_id": "ord_9016",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0017",
+      "object": "charge",
+      "customer_id": "cus_34623",
+      "amount": 49.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-18T13:41:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "2097"
+      },
+      "metadata": {
+        "order_id": "ord_9017",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0018",
+      "object": "charge",
+      "customer_id": "cus_42542",
+      "amount": 86.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-19T14:54:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "6338"
+      },
+      "metadata": {
+        "order_id": "ord_9018",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0019",
+      "object": "charge",
+      "customer_id": "cus_50461",
+      "amount": 123.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-01T15:07:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "0579"
+      },
+      "metadata": {
+        "order_id": "ord_9019",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0020",
+      "object": "charge",
+      "customer_id": "cus_58380",
+      "amount": 160.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-02T16:20:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "4820"
+      },
+      "metadata": {
+        "order_id": "ord_9020",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0021",
+      "object": "charge",
+      "customer_id": "cus_66299",
+      "amount": 197.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-03T17:33:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "9061"
+      },
+      "metadata": {
+        "order_id": "ord_9021",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0022",
+      "object": "charge",
+      "customer_id": "cus_74218",
+      "amount": 34.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-04T18:46:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "3302"
+      },
+      "metadata": {
+        "order_id": "ord_9022",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0023",
+      "object": "charge",
+      "customer_id": "cus_82137",
+      "amount": 71.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-05T19:59:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "7543"
+      },
+      "metadata": {
+        "order_id": "ord_9023",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0024",
+      "object": "charge",
+      "customer_id": "cus_90056",
+      "amount": 108.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-06T08:12:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "1784"
+      },
+      "metadata": {
+        "order_id": "ord_9024",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0025",
+      "object": "charge",
+      "customer_id": "cus_97975",
+      "amount": 145.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-07T09:25:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "6025"
+      },
+      "metadata": {
+        "order_id": "ord_9025",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0026",
+      "object": "charge",
+      "customer_id": "cus_05894",
+      "amount": 182.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-08T10:38:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "0266"
+      },
+      "metadata": {
+        "order_id": "ord_9026",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0027",
+      "object": "charge",
+      "customer_id": "cus_13813",
+      "amount": 219.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-09T11:51:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "4507"
+      },
+      "metadata": {
+        "order_id": "ord_9027",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0028",
+      "object": "charge",
+      "customer_id": "cus_21732",
+      "amount": 56.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-10T12:04:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "8748"
+      },
+      "metadata": {
+        "order_id": "ord_9028",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0029",
+      "object": "charge",
+      "customer_id": "cus_29651",
+      "amount": 93.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-11T13:17:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "2989"
+      },
+      "metadata": {
+        "order_id": "ord_9029",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0030",
+      "object": "charge",
+      "customer_id": "cus_37570",
+      "amount": 130.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-12T14:30:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "7230"
+      },
+      "metadata": {
+        "order_id": "ord_9030",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0031",
+      "object": "charge",
+      "customer_id": "cus_45489",
+      "amount": 167.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-13T15:43:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "1471"
+      },
+      "metadata": {
+        "order_id": "ord_9031",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0032",
+      "object": "charge",
+      "customer_id": "cus_53408",
+      "amount": 204.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-14T16:56:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "5712"
+      },
+      "metadata": {
+        "order_id": "ord_9032",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0033",
+      "object": "charge",
+      "customer_id": "cus_61327",
+      "amount": 41.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-15T17:09:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "9953"
+      },
+      "metadata": {
+        "order_id": "ord_9033",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0034",
+      "object": "charge",
+      "customer_id": "cus_69246",
+      "amount": 78.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-16T18:22:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "4194"
+      },
+      "metadata": {
+        "order_id": "ord_9034",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0035",
+      "object": "charge",
+      "customer_id": "cus_77165",
+      "amount": 115.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-17T19:35:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "8435"
+      },
+      "metadata": {
+        "order_id": "ord_9035",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0036",
+      "object": "charge",
+      "customer_id": "cus_85084",
+      "amount": 152.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-18T08:48:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "2676"
+      },
+      "metadata": {
+        "order_id": "ord_9036",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0037",
+      "object": "charge",
+      "customer_id": "cus_93003",
+      "amount": 189.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-19T09:01:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "6917"
+      },
+      "metadata": {
+        "order_id": "ord_9037",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0038",
+      "object": "charge",
+      "customer_id": "cus_00922",
+      "amount": 26.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-01T10:14:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "1158"
+      },
+      "metadata": {
+        "order_id": "ord_9038",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0039",
+      "object": "charge",
+      "customer_id": "cus_08841",
+      "amount": 63.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-02T11:27:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "5399"
+      },
+      "metadata": {
+        "order_id": "ord_9039",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0040",
+      "object": "charge",
+      "customer_id": "cus_16760",
+      "amount": 100.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-03T12:40:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "9640"
+      },
+      "metadata": {
+        "order_id": "ord_9040",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0041",
+      "object": "charge",
+      "customer_id": "cus_24679",
+      "amount": 137.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-04T13:53:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "3881"
+      },
+      "metadata": {
+        "order_id": "ord_9041",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0042",
+      "object": "charge",
+      "customer_id": "cus_32598",
+      "amount": 174.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-05T14:06:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "8122"
+      },
+      "metadata": {
+        "order_id": "ord_9042",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0043",
+      "object": "charge",
+      "customer_id": "cus_40517",
+      "amount": 211.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-06T15:19:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "2363"
+      },
+      "metadata": {
+        "order_id": "ord_9043",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0044",
+      "object": "charge",
+      "customer_id": "cus_48436",
+      "amount": 48.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-07T16:32:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "6604"
+      },
+      "metadata": {
+        "order_id": "ord_9044",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0045",
+      "object": "charge",
+      "customer_id": "cus_56355",
+      "amount": 85.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-08T17:45:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "0845"
+      },
+      "metadata": {
+        "order_id": "ord_9045",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0046",
+      "object": "charge",
+      "customer_id": "cus_64274",
+      "amount": 122.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-09T18:58:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "5086"
+      },
+      "metadata": {
+        "order_id": "ord_9046",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0047",
+      "object": "charge",
+      "customer_id": "cus_72193",
+      "amount": 159.49,
+      "currency": "USD",
+      "status": "failed",
+      "created_at": "2026-12-10T19:11:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "9327"
+      },
+      "metadata": {
+        "order_id": "ord_9047",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": {
+        "code": "card_declined",
+        "decline_code": "insufficient_funds",
+        "message": "Your card has insufficient funds.",
+        "http_status": 402
+      }
+    },
+    {
+      "id": "txn_0048",
+      "object": "charge",
+      "customer_id": "cus_80112",
+      "amount": 196.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-11T08:24:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "3568"
+      },
+      "metadata": {
+        "order_id": "ord_9048",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0049",
+      "object": "charge",
+      "customer_id": "cus_88031",
+      "amount": 33.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-12T09:37:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "7809"
+      },
+      "metadata": {
+        "order_id": "ord_9049",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0050",
+      "object": "charge",
+      "customer_id": "cus_95950",
+      "amount": 70.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-13T10:50:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "2050"
+      },
+      "metadata": {
+        "order_id": "ord_9050",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0051",
+      "object": "charge",
+      "customer_id": "cus_03869",
+      "amount": 107.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-14T11:03:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "6291"
+      },
+      "metadata": {
+        "order_id": "ord_9051",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0052",
+      "object": "charge",
+      "customer_id": "cus_11788",
+      "amount": 144.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-15T12:16:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "0532"
+      },
+      "metadata": {
+        "order_id": "ord_9052",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0053",
+      "object": "charge",
+      "customer_id": "cus_19707",
+      "amount": 181.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-16T13:29:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "4773"
+      },
+      "metadata": {
+        "order_id": "ord_9053",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0054",
+      "object": "charge",
+      "customer_id": "cus_27626",
+      "amount": 218.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-17T14:42:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "9014"
+      },
+      "metadata": {
+        "order_id": "ord_9054",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0055",
+      "object": "charge",
+      "customer_id": "cus_35545",
+      "amount": 55.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-18T15:55:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "3255"
+      },
+      "metadata": {
+        "order_id": "ord_9055",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0056",
+      "object": "charge",
+      "customer_id": "cus_43464",
+      "amount": 92.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-19T16:08:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "7496"
+      },
+      "metadata": {
+        "order_id": "ord_9056",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0057",
+      "object": "charge",
+      "customer_id": "cus_51383",
+      "amount": 129.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-01T17:21:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "1737"
+      },
+      "metadata": {
+        "order_id": "ord_9057",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0058",
+      "object": "charge",
+      "customer_id": "cus_59302",
+      "amount": 166.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-02T18:34:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "5978"
+      },
+      "metadata": {
+        "order_id": "ord_9058",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0059",
+      "object": "charge",
+      "customer_id": "cus_67221",
+      "amount": 203.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-03T19:47:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "0219"
+      },
+      "metadata": {
+        "order_id": "ord_9059",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0060",
+      "object": "charge",
+      "customer_id": "cus_75140",
+      "amount": 40.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-04T08:00:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "4460"
+      },
+      "metadata": {
+        "order_id": "ord_9060",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0061",
+      "object": "charge",
+      "customer_id": "cus_83059",
+      "amount": 77.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-05T09:13:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "8701"
+      },
+      "metadata": {
+        "order_id": "ord_9061",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0062",
+      "object": "charge",
+      "customer_id": "cus_90978",
+      "amount": 114.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-06T10:26:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "2942"
+      },
+      "metadata": {
+        "order_id": "ord_9062",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0063",
+      "object": "charge",
+      "customer_id": "cus_98897",
+      "amount": 151.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-07T11:39:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "7183"
+      },
+      "metadata": {
+        "order_id": "ord_9063",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0064",
+      "object": "charge",
+      "customer_id": "cus_06816",
+      "amount": 188.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-08T12:52:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "1424"
+      },
+      "metadata": {
+        "order_id": "ord_9064",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0065",
+      "object": "charge",
+      "customer_id": "cus_14735",
+      "amount": 25.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-09T13:05:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "5665"
+      },
+      "metadata": {
+        "order_id": "ord_9065",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0066",
+      "object": "charge",
+      "customer_id": "cus_22654",
+      "amount": 62.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-10T14:18:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "9906"
+      },
+      "metadata": {
+        "order_id": "ord_9066",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0067",
+      "object": "charge",
+      "customer_id": "cus_30573",
+      "amount": 99.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-11T15:31:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "4147"
+      },
+      "metadata": {
+        "order_id": "ord_9067",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0068",
+      "object": "charge",
+      "customer_id": "cus_38492",
+      "amount": 136.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-12T16:44:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "8388"
+      },
+      "metadata": {
+        "order_id": "ord_9068",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0069",
+      "object": "charge",
+      "customer_id": "cus_46411",
+      "amount": 173.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-13T17:57:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "2629"
+      },
+      "metadata": {
+        "order_id": "ord_9069",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0070",
+      "object": "charge",
+      "customer_id": "cus_54330",
+      "amount": 210.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-14T18:10:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "6870"
+      },
+      "metadata": {
+        "order_id": "ord_9070",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0071",
+      "object": "charge",
+      "customer_id": "cus_62249",
+      "amount": -15.0,
+      "currency": null,
+      "status": "succeeded",
+      "created_at": "2026-12-15T19:23:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "1111"
+      },
+      "metadata": {
+        "order_id": "ord_9071",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0072",
+      "object": "charge",
+      "customer_id": "cus_70168",
+      "amount": 84.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-16T08:36:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "5352"
+      },
+      "metadata": {
+        "order_id": "ord_9072",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0073",
+      "object": "charge",
+      "customer_id": "cus_78087",
+      "amount": 121.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-17T09:49:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "9593"
+      },
+      "metadata": {
+        "order_id": "ord_9073",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0074",
+      "object": "charge",
+      "customer_id": "cus_86006",
+      "amount": 158.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-18T10:02:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "3834"
+      },
+      "metadata": {
+        "order_id": "ord_9074",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0075",
+      "object": "charge",
+      "customer_id": "cus_93925",
+      "amount": 195.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-19T11:15:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "8075"
+      },
+      "metadata": {
+        "order_id": "ord_9075",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0076",
+      "object": "charge",
+      "customer_id": "cus_01844",
+      "amount": 32.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-01T12:28:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "2316"
+      },
+      "metadata": {
+        "order_id": "ord_9076",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0077",
+      "object": "charge",
+      "customer_id": "cus_09763",
+      "amount": 69.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-02T13:41:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "6557"
+      },
+      "metadata": {
+        "order_id": "ord_9077",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0078",
+      "object": "charge",
+      "customer_id": "cus_17682",
+      "amount": 106.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-03T14:54:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "0798"
+      },
+      "metadata": {
+        "order_id": "ord_9078",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0079",
+      "object": "charge",
+      "customer_id": "cus_25601",
+      "amount": 143.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-04T15:07:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "5039"
+      },
+      "metadata": {
+        "order_id": "ord_9079",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0080",
+      "object": "charge",
+      "customer_id": "cus_33520",
+      "amount": 180.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-05T16:20:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "amex",
+        "last4": "9280"
+      },
+      "metadata": {
+        "order_id": "ord_9080",
+        "channel": "android"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0081",
+      "object": "charge",
+      "customer_id": "cus_41439",
+      "amount": 217.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-06T17:33:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "visa",
+        "last4": "3521"
+      },
+      "metadata": {
+        "order_id": "ord_9081",
+        "channel": "web"
+      },
+      "refunded": false,
+      "error": null
+    },
+    {
+      "id": "txn_0082",
+      "object": "charge",
+      "customer_id": "cus_49358",
+      "amount": 54.49,
+      "currency": "USD",
+      "status": "succeeded",
+      "created_at": "2026-12-07T18:46:00Z",
+      "payment_method": {
+        "type": "card",
+        "brand": "mastercard",
+        "last4": "7762"
+      },
+      "metadata": {
+        "order_id": "ord_9082",
+        "channel": "ios"
+      },
+      "refunded": false,
+      "error": null
+    }
+  ]
+}

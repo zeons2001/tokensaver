@@ -1,0 +1,29 @@
+Hi there! I hope you're doing well and having a great week so far.
+
+So, I was wondering if you could help me out with something that has been bugging our team for a while now. As I mentioned before, we run a payments API (Python 3.11, FastAPI, PostgreSQL 15) and basically we have a really annoying latency problem on the GET /v1/charges endpoint. To be completely honest, I'm not 100% sure where the time goes, but I think that maybe it's the pagination query or the JSON serialization, or kind of both.
+
+Just to give you some more context, the endpoint serves roughly 1,800 requests per second at peak, and our p99 latency is around 640 ms while the p50 is about 85 ms. It is very important that the p99 latency must be under 120 ms after the change. I would really appreciate it if you could look at the problem from an architecture point of view and also from a debugging point of view.
+
+Here are the constraints, and please note that these are strict:
+- You must not introduce Redis or any other new infrastructure component. We cannot add new infrastructure this quarter.
+- The solution must work with SQLAlchemy 2.0 async sessions.
+- Do not change the public API response format; clients depend on it.
+- Keep the change to at most 3 files.
+- Return the code changes as a unified diff, not full files.
+
+You must not introduce Redis or any other new infrastructure component.
+
+As I said earlier, the current query does `SELECT count(*)` on every request and then `OFFSET (page - 1) * page_size`, and the charges table has about 48 million rows. We have an index on `(customer_id, created_at)` but not on `created_at` alone. I think that maybe keyset pagination could help but I'm not sure how it interacts with the total count that the response currently includes.
+
+Here is the current handler so you have it:
+
+```python
+@router.get("/v1/charges")
+async def list_charges(page: int = 1, page_size: int = 50, session: AsyncSession = Depends(get_session)):
+    query = select(Charge).order_by(Charge.created_at.desc())
+    return await paginate(session, query, page=page, page_size=page_size)
+```
+
+Could you please explain what you think the root cause is, how you would confirm it with EXPLAIN ANALYZE, and what the fix should look like? Please keep the change to at most 3 files.
+
+Thank you so much in advance for your help! Any help would be greatly appreciated. Let me know if you need any more information.
