@@ -1,5 +1,4 @@
-from tokensaver.compressors import compress
-from tokensaver.compressors import pipeline
+from tokensaver.compressors import compress, pipeline
 from tokensaver.compressors.base import Output
 from tokensaver.guardrails import check, extract_spans, is_third_party
 

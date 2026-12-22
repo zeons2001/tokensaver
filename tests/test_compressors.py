@@ -138,7 +138,7 @@ def test_git_diff_omits_lockfiles_and_trims_context():
 
 @pytest.mark.parametrize("name,ctx", [("safe", 3), ("balanced", 1), ("aggressive", 0)])
 def test_git_diff_context_per_preset(name, ctx):
-    body = [" ctx%d" % i for i in range(10)] + ["-old", "+new"] + [" tail%d" % i for i in range(10)]
+    body = [f" ctx{i}" for i in range(10)] + ["-old", "+new"] + [f" tail{i}" for i in range(10)]
     diff = "diff --git a/x.py b/x.py\n--- a/x.py\n+++ b/x.py\n@@ -1,21 +1,21 @@\n" + "\n".join(body)
     out = compress_git_diff(diff, preset(name)).text
     kept_before = [ln for ln in out.split("\n") if ln.startswith(" ctx")]
