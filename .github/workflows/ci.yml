@@ -5,7 +5,20 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install "ruff>=0.6"
+      - run: ruff check src tests benchmarks scripts
+
   test:
     runs-on: ${{ matrix.os }}
     strategy:
@@ -33,3 +46,32 @@ jobs:
         with:
           name: benchmark-report
           path: benchmark-results/
+
+  # Build the real package and use it from a clean virtualenv, the way a user would
+  # after `pip install`. Catches missing package data and broken entry points.
+  package:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install build twine
+      - run: python -m build
+      - run: twine check --strict dist/*
+      - name: Install the wheel in a clean venv and smoke test it
+        shell: bash
+        run: |
+          python -m venv /tmp/venv
+          if [ -f /tmp/venv/Scripts/python.exe ]; then BIN=/tmp/venv/Scripts; else BIN=/tmp/venv/bin; fi
+          "$BIN/python" -m pip install dist/*.whl
+          python scripts/smoke_test.py "$BIN"
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          name: dist
+          path: dist/
