@@ -41,7 +41,7 @@ jobs:
         run: pytest -q
       - name: Offline benchmark
         run: python benchmarks/compare_providers.py --out benchmark-results
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
         with:
           name: benchmark-report
@@ -70,7 +70,7 @@ jobs:
           if [ -f /tmp/venv/Scripts/python.exe ]; then BIN=/tmp/venv/Scripts; else BIN=/tmp/venv/bin; fi
           "$BIN/python" -m pip install dist/*.whl
           python scripts/smoke_test.py "$BIN"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: matrix.os == 'ubuntu-latest'
         with:
           name: dist
