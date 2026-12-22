@@ -42,7 +42,7 @@ Changelog = "https://github.com/zeons2001/tokensaver/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.6"]
-mcp = ["mcp>=2.3,<3"]
+mcp = ["mcp>=2.4.0,<3"]
 
 [project.scripts]
 tokensaver = "tokensaver.cli:app"
