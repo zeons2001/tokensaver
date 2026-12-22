@@ -129,7 +129,7 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1          # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 python -m pip install -U pip
 pip install -e ".[dev,mcp]"           # drop ",mcp" if you don't need the MCP server
-pytest                                 # 110 tests, all offline
+pytest                                 # 126 tests, all offline
 ```
 
 macOS / Linux: same commands with `python3 -m venv .venv` and `source .venv/bin/activate`.
@@ -196,6 +196,12 @@ wire_api = "responses"
 This only helps when Codex bills an API key. If you sign in with a ChatGPT plan, Codex
 talks to ChatGPT's own backend and never goes through the proxy. In that case use
 `tokensaver wrap` on the commands it runs instead (the Claude skill below shows how).
+
+The proxy only listens on 127.0.0.1. It refuses `--host 0.0.0.0` or a LAN address
+unless you also pass `--allow-remote`, because anyone who can reach it can spend your
+API keys. If you do open it up, set `TOKENSAVER_PROXY_TOKEN` and have clients send the
+same value in an `X-TokenSaver-Token` header (with the OpenAI SDK:
+`OpenAI(base_url=..., default_headers={"X-TokenSaver-Token": "..."})`).
 
 Routing is by model name and is configured in `routes:` in `tokensaver.yaml`. If a provider
 key isn't in the environment, the client's own `Authorization` header is passed through.
@@ -343,7 +349,8 @@ it works everywhere.
 ```
 tokensaver/
   .claude/skills/token-saver/SKILL.md   Claude skill
-  .github/workflows/ci.yml              tests + offline benchmark on Ubuntu and Windows
+  .github/workflows/ci.yml              lint, tests, offline benchmark, package smoke test
+  .github/workflows/release.yml         tag v* to publish to PyPI and create a release
   benchmarks/
     fixtures/                           5 fixtures + generate_fixtures.py
     assertions.py                       input and answer checks per fixture
@@ -367,7 +374,8 @@ tokensaver/
     dashboard.py                        /dashboard page and its data endpoint
     data/                               dashboard.html, bundled copy of the skill
     cli.py                              compress, wrap, proxy, gain, bench, mcp, dashboard, install
-  tests/                                110 tests (proxy, MCP and telemetry run offline)
+  tests/                                126 tests (proxy, MCP and telemetry run offline)
+  scripts/smoke_test.py                 checks an installed wheel from outside the repo
   tokensaver.yaml                       config with comments
   .env.example
 ```
@@ -388,7 +396,9 @@ Benchmark runs are logged as `mode=bench` and kept out of `tokensaver gain` unle
 pass `--include-bench`.
 
 Telemetry stores metadata only (token counts, timings, content types). Prompt text is
-stored only if you set `telemetry.debug_store_payloads: true`.
+stored only if you set `telemetry.debug_store_payloads: true`. Rows older than
+`telemetry.retention_days` (90 by default) are deleted. See [SECURITY.md](SECURITY.md)
+for the full picture.
 
 ## Roadmap
 
@@ -410,6 +420,12 @@ streaming easy, and setup on Windows is one venv. TypeScript would suit a VS Cod
 extension but its tokenizer ports lag behind. Rust would be fastest but slowest to
 iterate on. The compressors are pure functions with clean boundaries, so swapping
 in a Rust core later is straightforward.
+
+## Contributing
+
+Bug reports with the log that tripped it up are the most useful thing you can send.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and checks, and
+[CHANGELOG.md](CHANGELOG.md) for what changed between versions.
 
 ## License
 

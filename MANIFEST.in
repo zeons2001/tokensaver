@@ -1,0 +1,4 @@
+# The sdist carries the benchmark fixtures so the test suite runs from it too.
+include CHANGELOG.md tokensaver.yaml .env.example
+recursive-include benchmarks *.py *.txt *.diff *.json
+prune benchmarks/results
