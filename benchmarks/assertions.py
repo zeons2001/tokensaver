@@ -13,8 +13,8 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
 SYSTEM_PROMPT = "You are a senior software engineer. Answer precisely and briefly."
 
@@ -90,7 +90,8 @@ FIXTURES: dict[str, FixtureSpec] = {
         answer_checks=[
             matches(r"tokens\.py\D{0,12}142", "names src/auth/tokens.py:142"),
             matches(r"KeyError|['\"]exp['\"]", "names the missing 'exp' claim"),
-            matches(r"proration\.py|ROUND_DOWN|ROUND_HALF_UP|ROUND_UP|round(s|ing)?\s+(down|up)", "names the rounding root cause"),
+            matches(r"proration\.py|ROUND_DOWN|ROUND_HALF_UP|ROUND_UP|round(s|ing)?\s+(down|up)",
+                    "names the rounding root cause"),
         ],
     ),
     "02_git_diff_with_lockfile": FixtureSpec(
@@ -113,7 +114,8 @@ FIXTURES: dict[str, FixtureSpec] = {
         ],
         answer_checks=[
             matches(r"pagination\.py", "names pagination.py"),
-            matches(r"offset.{0,80}(page\s*-\s*1|off[- ]by[- ]one|skip|first page)|(page\s*-\s*1).{0,80}offset", "finds the offset bug"),
+            matches(r"offset.{0,80}(page\s*-\s*1|off[- ]by[- ]one|skip|first page)|(page\s*-\s*1).{0,80}offset",
+                    "finds the offset bug"),
             matches(r"Math\.floor|floor\b.{0,40}ceil|ceil.{0,40}floor|usePagination", "finds the floor/ceil bug"),
         ],
     ),

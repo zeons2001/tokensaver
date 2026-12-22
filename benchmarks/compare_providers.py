@@ -22,7 +22,7 @@ import statistics
 import sys
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -32,8 +32,8 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(HERE))
 
 import httpx  # noqa: E402
-
 from assertions import FIXTURES, SYSTEM_PROMPT, FixtureSpec, run_checks  # noqa: E402
+
 from tokensaver.config import get_config  # noqa: E402
 from tokensaver.session import prefix_unchanged, transform_messages  # noqa: E402
 from tokensaver.tokenizer import get_counter, message_text  # noqa: E402
@@ -41,9 +41,12 @@ from tokensaver.tokenizer import get_counter, message_text  # noqa: E402
 PRESETS = ["raw", "safe", "balanced", "aggressive"]
 
 PROVIDERS = {
-    "openai": {"base_url": "https://api.openai.com/v1", "key": "OPENAI_API_KEY", "models_env": "BENCH_OPENAI_MODEL", "default": "gpt-6-luna"},
-    "gemini": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "key": "GEMINI_API_KEY", "models_env": "BENCH_GEMINI_MODEL", "default": "gemini-2.5-flash"},
-    "openrouter": {"base_url": "https://openrouter.ai/api/v1", "key": "OPENROUTER_API_KEY", "models_env": "BENCH_OPENROUTER_MODELS", "default": "deepseek/deepseek-chat"},
+    "openai": {"base_url": "https://api.openai.com/v1", "key": "OPENAI_API_KEY",
+               "models_env": "BENCH_OPENAI_MODEL", "default": "gpt-6-luna"},
+    "gemini": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "key": "GEMINI_API_KEY",
+               "models_env": "BENCH_GEMINI_MODEL", "default": "gemini-2.5-flash"},
+    "openrouter": {"base_url": "https://openrouter.ai/api/v1", "key": "OPENROUTER_API_KEY",
+                   "models_env": "BENCH_OPENROUTER_MODELS", "default": "deepseek/deepseek-chat"},
 }
 
 
@@ -258,7 +261,9 @@ def run_live(offline: list[OfflineRow], fixtures_dir: Path, presets: list[str], 
                     res.answer_checks = run_checks(spec.answer_checks, answer)
                     price = cfg.price(model)
                     if price and pt is not None:
-                        res.cost_usd = ((pt - (cached or 0)) * price["input"] + (cached or 0) * price["cached_input"] + (ct or 0) * price["output"]) / 1e6
+                        cached_n = cached or 0
+                        res.cost_usd = ((pt - cached_n) * price["input"] + cached_n * price["cached_input"]
+                                        + (ct or 0) * price["output"]) / 1e6
                     answers[preset] = answer
                 except Exception as exc:
                     res = LiveResult(prov, model, name, preset, None, None, None, 0, "", error=str(exc)[:300])
@@ -269,7 +274,8 @@ def run_live(offline: list[OfflineRow], fixtures_dir: Path, presets: list[str], 
                 jm = os.environ.get("BENCH_JUDGE_MODEL", model)
                 for preset, ans in answers.items():
                     if preset != "raw":
-                        judgements[f"{prov}/{model}/{name}/{preset}"] = judge(jp, jm, by_key[(name, "raw")].messages, answers["raw"], ans)
+                        judgements[f"{prov}/{model}/{name}/{preset}"] = judge(
+                            jp, jm, by_key[(name, "raw")].messages, answers["raw"], ans)
     return results, skipped, judgements
 
 
@@ -277,7 +283,7 @@ def run_live(offline: list[OfflineRow], fixtures_dir: Path, presets: list[str], 
 def write_reports(out_dir: Path, offline: list[OfflineRow], live: list[LiveResult], skipped: list[str], judgements: dict,
                   backend: str, live_requested: bool, cost_model: str = "gpt-6.3-astra") -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    stamp = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
     data = {
         "generated_at": stamp,
         "tokenizer": backend,
@@ -291,7 +297,8 @@ def write_reports(out_dir: Path, offline: list[OfflineRow], live: list[LiveResul
 
     md = ["# tokensaver benchmark", "", f"Generated {stamp}. Tokenizer: `{backend}`.", ""]
     md += ["## Offline: compression and fact retention (no API calls)", "",
-           "| Fixture | Preset | Tokens before | Tokens after | Saved | Required-span retention | Input checks | Prefix intact | Fallback | Median ms | Verdict |",
+           "| Fixture | Preset | Tokens before | Tokens after | Saved | Required-span retention | Input checks "
+           "| Prefix intact | Fallback | Median ms | Verdict |",
            "|---|---|---:|---:|---:|---:|---:|:-:|:-:|---:|:-:|"]
     for r in offline:
         md.append(f"| {r.fixture} | {r.preset} | {r.raw_tokens:,} | {r.compressed_tokens:,} | {r.pct_saved:.1f}% | "
@@ -303,7 +310,8 @@ def write_reports(out_dir: Path, offline: list[OfflineRow], live: list[LiveResul
         t[0] += r.raw_tokens
         t[1] += r.compressed_tokens
     price = get_config().price(cost_model)
-    md += ["", f"| Preset | Total before | Total after | Saved | Input cost per run at {cost_model} prices |", "|---|---:|---:|---:|---:|"]
+    md += ["", f"| Preset | Total before | Total after | Saved | Input cost per run at {cost_model} prices |",
+           "|---|---:|---:|---:|---:|"]
     for p, (a, b) in totals.items():
         cost = f"${a * price['input'] / 1e6:.4f} -> ${b * price['input'] / 1e6:.4f}" if price else "n/a (no price set)"
         md.append(f"| {p} | {a:,} | {b:,} | {100 * (a - b) / a:.1f}% | {cost} |")
@@ -315,7 +323,8 @@ def write_reports(out_dir: Path, offline: list[OfflineRow], live: list[LiveResul
     if not live:
         md.append("No live calls were made" + (" (no API keys found)." if live_requested else " (run with --live)."))
     else:
-        md += ["| Provider / model | Fixture | Preset | Prompt tokens | Cached | Output tokens | Latency ms | Answer checks | Cost USD | Verdict |",
+        md += ["| Provider / model | Fixture | Preset | Prompt tokens | Cached | Output tokens | Latency ms "
+               "| Answer checks | Cost USD | Verdict |",
                "|---|---|---|---:|---:|---:|---:|---:|---:|:-:|"]
         raw_by = {(r.provider, r.model, r.fixture): r for r in live if r.preset == "raw"}
         off_by = {(r.fixture, r.preset): r for r in offline}
@@ -325,11 +334,14 @@ def write_reports(out_dir: Path, offline: list[OfflineRow], live: list[LiveResul
             v = "BASELINE" if r.preset == "raw" else ("ERROR" if r.error else verdict(
                 off_by[(r.fixture, r.preset)].verdict != "FAIL",
                 off_by[(r.fixture, r.preset)].pct_saved,
-                {"after_critical_failed": ac["critical_failed"], "before_critical_failed": (base.answer_checks or {}).get("critical_failed") if base and base.answer_checks else []},
+                {"after_critical_failed": ac["critical_failed"],
+                 "before_critical_failed":
+                     (base.answer_checks or {}).get("critical_failed") if base and base.answer_checks else []},
                 (judgements.get(f"{r.provider}/{r.model}/{r.fixture}/{r.preset}") or {}).get("delta"),
             ))
             cost = f"{r.cost_usd:.5f}" if r.cost_usd is not None else "n/a"
-            md.append(f"| {r.provider}/{r.model} | {r.fixture} | {r.preset} | {r.prompt_tokens or '-'} | {r.cached_tokens or 0} | "
+            md.append(f"| {r.provider}/{r.model} | {r.fixture} | {r.preset} | {r.prompt_tokens or '-'} "
+                      f"| {r.cached_tokens or 0} | "
                       f"{r.completion_tokens or '-'} | {r.latency_ms} | {ac['passed']}/{ac['total']} | {cost} | {v} |")
         md += ["", "### Answer excerpts", ""]
         for r in live:
