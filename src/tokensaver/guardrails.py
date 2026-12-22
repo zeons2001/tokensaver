@@ -16,8 +16,8 @@ If any check fails, the caller forwards the raw input and logs guardrail_fallbac
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Iterable
 
 _EXT = (
     r"py|pyi|js|jsx|ts|tsx|mjs|cjs|go|rs|java|kt|rb|php|cs|cpp|cc|c|h|hpp|swift|scala|"
@@ -35,7 +35,9 @@ PATTERNS: dict[str, re.Pattern[str]] = {
     "error_code": re.compile(
         r"\b(?:E\d{3,5}|TS\d{4,5}|ERR_[A-Z0-9_]+|E(?:CONN|ADDR|ACCES|NOENT|TIMEDOUT|PIPE|EXIST|PERM)[A-Z]*|SQLSTATE\[?\w+\]?)\b"
     ),
-    "http_status": re.compile(r"(?i)(?:HTTP/\d(?:\.\d)?\s+|status(?:_code)?[\"']?\s*[:=]\s*|\b)(?-i:[45]\d\d)\b(?=\s|[,;:)\]}\"']|$)"),
+    "http_status": re.compile(
+        r"(?i)(?:HTTP/\d(?:\.\d)?\s+|status(?:_code)?[\"']?\s*[:=]\s*|\b)(?-i:[45]\d\d)\b(?=\s|[,;:)\]}\"']|$)"
+    ),
     "assertion": re.compile(r"(?m)\bassert\b[^\n]{1,200}|^E {2,}\S[^\n]{0,200}|(?:Expected|Received)(?: value)?: [^\n]{1,200}"),
     "url": re.compile(r"\bhttps?://[^\s\"'<>)\]]+"),
     "ip": re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?\b"),

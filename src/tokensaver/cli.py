@@ -16,15 +16,15 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
-from typing import Optional
 
 import typer
 from rich.console import Console
 from rich.table import Table
 
 from . import __version__
-from .compressors import CONTENT_TYPES, compress as run_compress
-from .config import get_config
+from .compressors import CONTENT_TYPES
+from .compressors import compress as run_compress
+from .config import get_config, is_loopback, proxy_token
 from .runner import run_and_compress
 from .telemetry import Telemetry, log_pipeline_result
 
@@ -41,13 +41,13 @@ def _utf8_stdio() -> None:
             pass
 
 
-def _check_preset(preset: Optional[str]) -> Optional[str]:
+def _check_preset(preset: str | None) -> str | None:
     if preset and preset.lower() not in ("safe", "balanced", "aggressive", "off"):
         raise typer.BadParameter("preset must be safe, balanced, aggressive or off")
     return preset
 
 
-def _check_type(ctype: Optional[str]) -> Optional[str]:
+def _check_type(ctype: str | None) -> str | None:
     if ctype and ctype not in CONTENT_TYPES:
         raise typer.BadParameter(f"type must be one of: {', '.join(CONTENT_TYPES)}")
     return ctype
@@ -76,10 +76,10 @@ def main(version: bool = typer.Option(False, "--version", help="Show version and
 
 @app.command()
 def compress(
-    file: Optional[Path] = typer.Argument(None, help="File to compress. Reads stdin when omitted or '-'."),
-    preset: Optional[str] = typer.Option(None, "--preset", "-p", callback=_check_preset),
-    content_type: Optional[str] = typer.Option(None, "--type", "-t", callback=_check_type, help="Skip auto-detection."),
-    output: Optional[Path] = typer.Option(None, "--output", "-o", help="Write here instead of stdout."),
+    file: Path | None = typer.Argument(None, help="File to compress. Reads stdin when omitted or '-'."),
+    preset: str | None = typer.Option(None, "--preset", "-p", callback=_check_preset),
+    content_type: str | None = typer.Option(None, "--type", "-t", callback=_check_type, help="Skip auto-detection."),
+    output: Path | None = typer.Option(None, "--output", "-o", help="Write here instead of stdout."),
     stats: bool = typer.Option(True, "--stats/--no-stats", help="Print a one-line summary to stderr."),
 ) -> None:
     """Compress a log, diff, JSON payload or prompt."""
@@ -101,8 +101,8 @@ def compress(
 @app.command(context_settings={"allow_extra_args": True, "ignore_unknown_options": True})
 def wrap(
     ctx: typer.Context,
-    preset: Optional[str] = typer.Option(None, "--preset", "-p", callback=_check_preset),
-    content_type: Optional[str] = typer.Option(None, "--type", "-t", callback=_check_type),
+    preset: str | None = typer.Option(None, "--preset", "-p", callback=_check_preset),
+    content_type: str | None = typer.Option(None, "--type", "-t", callback=_check_type),
     stats: bool = typer.Option(True, "--stats/--no-stats"),
 ) -> None:
     """Run a command and print its output compressed. Example: tokensaver wrap -- pytest -q"""
@@ -115,7 +115,7 @@ def wrap(
         run = run_and_compress(cmd, preset, content_type)
     except FileNotFoundError:
         err.print(f"tokensaver: command not found: {cmd[0]}", markup=False)
-        raise typer.Exit(127)
+        raise typer.Exit(127) from None
     r = run.result
     sys.stdout.write(r.text if r.text.endswith("\n") or not r.text else r.text + "\n")
     sys.stdout.flush()
@@ -125,16 +125,34 @@ def wrap(
     raise typer.Exit(run.returncode)
 
 
+def _check_bind(host: str, allow_remote: bool, what: str) -> None:
+    """Refuse to listen beyond this machine unless asked to, loudly."""
+    if is_loopback(host):
+        return
+    if not allow_remote:
+        err.print(f"tokensaver: refusing to start the {what} on {host}. Anyone who can reach that address could use it"
+                  " (and, for the proxy, spend your API keys). Use 127.0.0.1, or pass --allow-remote if you really"
+                  " mean it and have set TOKENSAVER_PROXY_TOKEN.", markup=False)
+        raise typer.Exit(2)
+    err.print(f"tokensaver: WARNING, the {what} is listening on {host}, not just this machine.", markup=False)
+
+
 @app.command()
 def proxy(
-    host: Optional[str] = typer.Option(None, help="Default from tokensaver.yaml (127.0.0.1)."),
-    port: Optional[int] = typer.Option(None, help="Default from tokensaver.yaml (8787)."),
+    host: str | None = typer.Option(None, help="Default from tokensaver.yaml (127.0.0.1)."),
+    port: int | None = typer.Option(None, help="Default from tokensaver.yaml (8787)."),
+    allow_remote: bool = typer.Option(False, "--allow-remote",
+                                      help="Allow a non-loopback --host. Set TOKENSAVER_PROXY_TOKEN as well."),
 ) -> None:
     """Start the local OpenAI-compatible proxy."""
     from .proxy import run
 
     cfg = get_config()
     h, p = host or cfg.get("proxy.host"), port or cfg.get("proxy.port")
+    _check_bind(str(h), allow_remote, "proxy")
+    if not is_loopback(str(h)) and not proxy_token(cfg):
+        err.print("tokensaver: WARNING, no TOKENSAVER_PROXY_TOKEN is set, so the proxy accepts requests from anyone"
+                  " who can reach it.", markup=False)
     err.print(f"tokensaver proxy on http://{h}:{p}/v1  (preset: {cfg.default_preset})", markup=False)
     run(h, p)
 
@@ -178,7 +196,8 @@ def gain(
         d = data[label]
         usd = f"{d['usd_saved']:.4f}" if d["usd_saved"] is not None else "n/a (set pricing)"
         win = f"{d['five_hour_windows_saved']}" if d["five_hour_windows_saved"] is not None else "n/a (set quota)"
-        t.add_row(label, str(d["n"]), f"{d['raw']:,}", f"{d['comp']:,}", f"{d['saved']:,}", f"{d['pct_saved']:.1f}", usd, win, str(d["fallbacks"]))
+        t.add_row(label, str(d["n"]), f"{d['raw']:,}", f"{d['comp']:,}", f"{d['saved']:,}", f"{d['pct_saved']:.1f}",
+                  usd, win, str(d["fallbacks"]))
     console.print(t)
 
 
@@ -205,12 +224,13 @@ def bench(
 @app.command()
 def mcp() -> None:
     """Run the MCP server over stdio (for Claude Code, Codex and other MCP clients)."""
+    from .mcp_server import run_stdio
+
     try:
-        from .mcp_server import run_stdio
-    except ImportError as exc:  # pragma: no cover
-        err.print(f'tokensaver mcp needs the mcp package: pip install "tokensaver[mcp]" ({exc})', markup=False)
-        raise typer.Exit(1)
-    run_stdio()
+        run_stdio()
+    except RuntimeError as exc:  # the optional mcp package isn't installed
+        err.print(f"tokensaver: {exc}", markup=False)
+        raise typer.Exit(1) from None
 
 
 @app.command()
@@ -218,8 +238,10 @@ def dashboard(
     host: str = typer.Option("127.0.0.1", help="Address to listen on."),
     port: int = typer.Option(8788, help="Port (the proxy itself also serves /dashboard on its own port)."),
     open_browser: bool = typer.Option(True, "--open/--no-open", help="Open the page in your browser."),
+    allow_remote: bool = typer.Option(False, "--allow-remote", help="Allow a non-loopback --host."),
 ) -> None:
     """Open the savings dashboard without starting the proxy."""
+    _check_bind(host, allow_remote, "dashboard")
     import threading
     import webbrowser
 
@@ -255,10 +277,14 @@ def _show_plan(plan, dry_run: bool, verb: str) -> None:  # noqa: ANN001
 @app.command()
 def install(
     agent: str = typer.Argument(..., help="claude-code or codex"),
-    project: bool = typer.Option(False, "--project", help="Write to ./.claude or ./.codex in this folder instead of your home folder."),
-    hook: Optional[bool] = typer.Option(None, "--hook/--no-hook", help="PreToolUse hook that wraps noisy commands. Default: on for claude-code, off for codex."),
+    project: bool = typer.Option(False, "--project",
+                                 help="Write to ./.claude or ./.codex in this folder instead of your home folder."),
+    hook: bool | None = typer.Option(None, "--hook/--no-hook",
+                                     help="PreToolUse hook that wraps noisy commands. "
+                                          "Default: on for claude-code, off for codex."),
     skill: bool = typer.Option(True, "--skill/--no-skill", help="claude-code only: install the token-saver skill."),
-    mcp_server: Optional[bool] = typer.Option(None, "--mcp/--no-mcp", help="Register the MCP server. Default: off for claude-code, on for codex."),
+    mcp_server: bool | None = typer.Option(None, "--mcp/--no-mcp",
+                                           help="Register the MCP server. Default: off for claude-code, on for codex."),
     force: bool = typer.Option(False, "--force", help="Replace a skill file you changed."),
     dry_run: bool = typer.Option(False, "--dry-run", help="Show the diff, write nothing."),
 ) -> None:
@@ -276,7 +302,7 @@ def install(
                                             mcp=True if mcp_server is None else mcp_server)
     except ValueError as exc:
         err.print(f"tokensaver: {exc}", markup=False)
-        raise typer.Exit(2)
+        raise typer.Exit(2) from None
     _show_plan(plan, dry_run, "updated")
     if not dry_run and plan.changes:
         err.print("Backups of changed files are next to them as *.tokensaver-bak. Undo with: tokensaver uninstall " + agent,
@@ -301,7 +327,7 @@ def uninstall(
             plan = installers.uninstall_codex(project=project, dry_run=dry_run)
     except ValueError as exc:
         err.print(f"tokensaver: {exc}", markup=False)
-        raise typer.Exit(2)
+        raise typer.Exit(2) from None
     _show_plan(plan, dry_run, "updated")
 
 

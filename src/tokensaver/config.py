@@ -44,6 +44,24 @@ class Provider:
         return os.environ.get(self.api_key_env) if self.api_key_env else None
 
 
+def is_loopback(host: str | None) -> bool:
+    """True for addresses only this machine can reach (127.0.0.0/8, ::1, localhost)."""
+    import ipaddress
+
+    h = (host or "").strip().strip("[]").lower()
+    if h in ("localhost", "localhost.localdomain"):
+        return True
+    try:
+        return ipaddress.ip_address(h).is_loopback
+    except ValueError:
+        return False
+
+
+def proxy_token(cfg: Config) -> str | None:
+    """Shared secret clients must send as X-TokenSaver-Token, if one is configured."""
+    return os.environ.get("TOKENSAVER_PROXY_TOKEN") or cfg.get("proxy.auth_token") or None
+
+
 def home_dir() -> Path:
     return Path(os.environ.get("TOKENSAVER_HOME", Path.home() / ".tokensaver"))
 

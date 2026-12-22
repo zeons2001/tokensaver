@@ -87,4 +87,5 @@ def route(messages: list[dict], cfg: Config | None = None, strict_quality: bool 
     else:
         tier = "fast"
     t = tiers.get(tier, {})
-    return RouteDecision(tier=tier, model=t.get("model", ""), reasoning_effort=t.get("reasoning_effort"), score=score, reasons=reasons)
+    return RouteDecision(tier=tier, model=t.get("model", ""), reasoning_effort=t.get("reasoning_effort"),
+                         score=score, reasons=reasons)

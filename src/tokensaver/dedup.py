@@ -17,8 +17,9 @@ import copy
 import hashlib
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any
 
 from .config import Config, get_config
 from .guardrails import PATTERNS, is_third_party
@@ -96,7 +97,7 @@ def dedup_messages(messages: list[dict], cfg: Config | None = None) -> tuple[lis
             seen.setdefault(_digest(body), (turn, _source_of(body)))
 
     for turn, msg in enumerate(messages[start:], start=start):
-        def replace(text: str, _turn: int = turn) -> str:
+        def replace(text: str, _turn: int = turn, _role: str | None = msg.get("role")) -> str:
             def sub_block(m: re.Match[str]) -> str:
                 body = m.group(1)
                 if len(body) < min_tokens * 3:  # ~3-4 chars per token; exactness doesn't matter here
@@ -113,7 +114,7 @@ def dedup_messages(messages: list[dict], cfg: Config | None = None) -> tuple[lis
 
             new = _BLOCK_RE.sub(sub_block, text)
             # A whole tool output repeated verbatim (no fences) also counts.
-            if new == text and len(text) >= min_tokens * 3 and msg.get("role") in ("tool", "function"):
+            if new == text and len(text) >= min_tokens * 3 and _role in ("tool", "function"):
                 key = _digest(text)
                 if key in seen:
                     stats.blocks_replaced += 1

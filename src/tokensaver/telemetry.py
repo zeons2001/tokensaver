@@ -7,7 +7,7 @@ import sqlite3
 import time
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -89,6 +89,16 @@ class Telemetry:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             with self._connect() as con:
                 con.executescript(SCHEMA)
+            self.prune()
+
+    def prune(self, retention_days: int | None = None) -> int:
+        """Delete rows older than telemetry.retention_days (default 90; 0 or null keeps everything)."""
+        days = retention_days if retention_days is not None else self.cfg.get("telemetry.retention_days", 90)
+        if not self.enabled or not days:
+            return 0
+        cutoff = (datetime.now(UTC) - timedelta(days=int(days))).isoformat(timespec="seconds")
+        with self._connect() as con:
+            return con.execute("DELETE FROM requests WHERE timestamp < ?", (cutoff,)).rowcount
 
     def _connect(self) -> sqlite3.Connection:
         con = sqlite3.connect(self.path, timeout=5)
@@ -108,7 +118,7 @@ class Telemetry:
                 upstream_ms, est_cost_raw_usd, est_cost_actual_usd, guardrail_triggered, content_types_json,
                 events_json, payload_raw, payload_compressed) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (
-                    rid, datetime.now(timezone.utc).isoformat(timespec="seconds"), rec.mode, rec.provider, rec.model,
+                    rid, datetime.now(UTC).isoformat(timespec="seconds"), rec.mode, rec.provider, rec.model,
                     rec.preset, rec.raw_input_tokens, rec.compressed_input_tokens, rec.output_tokens, rec.cached_tokens,
                     rec.tokens_saved, round(rec.pct_saved, 2), round(rec.compression_ms, 2), round(rec.upstream_ms, 2),
                     cost_raw, cost_actual, int(rec.guardrail_triggered), json.dumps(rec.content_types or []),
@@ -151,7 +161,7 @@ class Telemetry:
         return d
 
     def gain(self, include_bench: bool = False) -> dict[str, Any]:
-        today = datetime.now(timezone.utc).date().isoformat()
+        today = datetime.now(UTC).date().isoformat()
         return {
             "total": self._summary(self._where(include_bench)),
             "today": self._summary(self._where(include_bench, "timestamp >= ?"), (today,)),
@@ -171,7 +181,8 @@ class Telemetry:
     def by_type(self, include_bench: bool = False) -> list[dict[str, Any]]:
         totals: dict[str, dict[str, int]] = {}
         with self._connect() as con:
-            for r in con.execute(f"SELECT content_types_json, raw_input_tokens, tokens_saved FROM requests {self._where(include_bench)}"):
+            query = f"SELECT content_types_json, raw_input_tokens, tokens_saved FROM requests {self._where(include_bench)}"
+            for r in con.execute(query):
                 types = json.loads(r["content_types_json"] or "[]") or ["unknown"]
                 share = 1 / len(types)
                 for t in types:
@@ -180,7 +191,8 @@ class Telemetry:
                     agg["raw"] += int(r["raw_input_tokens"] * share)
                     agg["saved"] += int(r["tokens_saved"] * share)
         return sorted(
-            ({"type": t, **v, "pct_saved": round(100.0 * v["saved"] / v["raw"], 2) if v["raw"] else 0.0} for t, v in totals.items()),
+            ({"type": t, **v, "pct_saved": round(100.0 * v["saved"] / v["raw"], 2) if v["raw"] else 0.0}
+             for t, v in totals.items()),
             key=lambda x: -x["saved"],
         )
 

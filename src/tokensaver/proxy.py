@@ -10,22 +10,25 @@ Per-request headers:
     X-TokenSaver-Bypass: true
     X-TokenSaver-Force-Model: <model>
     X-TokenSaver-Strict-Quality: true
+    X-TokenSaver-Token: <secret>      required when TOKENSAVER_PROXY_TOKEN or proxy.auth_token is set
 """
 
 from __future__ import annotations
 
+import hmac
 import json
 import logging
 import time
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Any, AsyncIterator
+from typing import Any
 
 import httpx
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 
 from . import __version__
-from .config import Config, Provider, get_config
+from .config import Config, Provider, get_config, proxy_token
 from .dashboard import add_dashboard_routes
 from .session import TransformResult, prefix_unchanged, transform_messages
 from .telemetry import CacheWatch, RequestRecord, Telemetry
@@ -83,7 +86,11 @@ class SSEUsageSniffer:
                     self.usage[k] = v
 
 
-def create_app(cfg: Config | None = None, transport: httpx.AsyncBaseTransport | None = None, telemetry: Telemetry | None = None) -> FastAPI:
+def create_app(
+    cfg: Config | None = None,
+    transport: httpx.AsyncBaseTransport | None = None,
+    telemetry: Telemetry | None = None,
+) -> FastAPI:
     cfg = cfg or get_config()
     tele = telemetry or Telemetry(cfg=cfg)
     cache_watch = CacheWatch()
@@ -97,6 +104,17 @@ def create_app(cfg: Config | None = None, transport: httpx.AsyncBaseTransport | 
         await client.aclose()
 
     app = FastAPI(title="tokensaver proxy", version=__version__, lifespan=lifespan)
+    token = proxy_token(cfg)
+
+    @app.middleware("http")
+    async def require_token(request: Request, call_next):  # noqa: ANN001, ANN202
+        # /health stays open so you can check the proxy is up; everything else needs the token.
+        if token and request.url.path != "/health":
+            sent = request.headers.get("x-tokensaver-token", "")
+            if not hmac.compare_digest(sent.encode(), token.encode()):
+                return JSONResponse({"error": {"message": "tokensaver: missing or wrong X-TokenSaver-Token header",
+                                               "type": "unauthorized"}}, status_code=401)
+        return await call_next(request)
 
     add_dashboard_routes(app, tele)
 
@@ -111,7 +129,8 @@ def create_app(cfg: Config | None = None, transport: httpx.AsyncBaseTransport | 
         return data
 
     def upstream_headers(request: Request, provider: Provider) -> dict[str, str]:
-        headers = {k: v for k, v in request.headers.items() if k.lower() not in _HOP_HEADERS and not k.lower().startswith("x-tokensaver")}
+        headers = {k: v for k, v in request.headers.items()
+                   if k.lower() not in _HOP_HEADERS and not k.lower().startswith("x-tokensaver")}
         key = provider.api_key()
         if provider.kind == "anthropic":
             if key:
@@ -222,7 +241,8 @@ def create_app(cfg: Config | None = None, transport: httpx.AsyncBaseTransport | 
 
     @app.exception_handler(httpx.HTTPError)
     async def upstream_error(_: Request, exc: httpx.HTTPError) -> JSONResponse:
-        return JSONResponse({"error": {"message": f"tokensaver: upstream request failed: {exc}", "type": "upstream_error"}}, status_code=502)
+        return JSONResponse({"error": {"message": f"tokensaver: upstream request failed: {exc}", "type": "upstream_error"}},
+                            status_code=502)
 
     return app
 
@@ -270,4 +290,5 @@ def run(host: str | None = None, port: int | None = None) -> None:  # pragma: no
     import uvicorn
 
     cfg = get_config()
-    uvicorn.run(create_app(cfg), host=host or cfg.get("proxy.host", "127.0.0.1"), port=int(port or cfg.get("proxy.port", 8787)), log_level="info")
+    uvicorn.run(create_app(cfg), host=host or cfg.get("proxy.host", "127.0.0.1"),
+                port=int(port or cfg.get("proxy.port", 8787)), log_level="info")

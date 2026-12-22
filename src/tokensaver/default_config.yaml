@@ -145,10 +145,17 @@ telemetry:
   enabled: true
   path: ~/.tokensaver/telemetry.db
   debug_store_payloads: false
+  # Rows older than this are deleted. 0 or null keeps everything.
+  retention_days: 90
 
 proxy:
+  # Keep this on 127.0.0.1. `tokensaver proxy` refuses any other address unless you pass
+  # --allow-remote, because anyone who can reach the proxy can spend your API keys.
   host: 127.0.0.1
   port: 8787
+  # Shared secret clients must send as the X-TokenSaver-Token header. Prefer setting
+  # TOKENSAVER_PROXY_TOKEN in the environment over writing it here.
+  auth_token: null
   timeout_s: 600
   # Add stream_options.include_usage to streaming chat requests (for providers with
   # stream_usage: true) so real token and cached-token counts come back. The extra

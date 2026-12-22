@@ -6,7 +6,7 @@ One static HTML page with no external requests; it polls /dashboard/data.
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from importlib import resources
 from typing import Any
 
@@ -24,7 +24,7 @@ def dashboard_html() -> str:
 
 def _fill_days(rows: list[dict[str, Any]], days: int, today: date | None = None) -> list[dict[str, Any]]:
     """One entry per calendar day, oldest first, zeros where nothing was logged."""
-    today = today or datetime.now(timezone.utc).date()
+    today = today or datetime.now(UTC).date()
     by_day = {r["day"]: r for r in rows}
     out = []
     for i in range(days - 1, -1, -1):
@@ -41,7 +41,7 @@ def dashboard_data(tele: Telemetry, days: int = 30, include_bench: bool = False)
     return {
         "enabled": True,
         "version": __version__,
-        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "days": days,
         "include_bench": include_bench,
         **tele.gain(include_bench),
