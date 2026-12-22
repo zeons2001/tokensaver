@@ -1,0 +1,31 @@
+name: Bug report
+description: Something compressed wrong, crashed, or didn't install
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Input that triggers it
+      description: The log, diff or JSON you fed in (trim secrets). For a dropped fact, this is the most useful part.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: tokensaver version
+      placeholder: output of `tokensaver --version`
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: OS and Python version
+      placeholder: Windows 11, Python 3.12
+    validations:
+      required: true
