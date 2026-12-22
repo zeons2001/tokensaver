@@ -87,9 +87,9 @@ def _anomalies(items: list[dict]) -> set[int]:
             if pos >= 0.95 * len(nums) or neg >= 0.95 * len(nums):
                 majority_positive = pos >= neg
                 for idx, v in enumerate(values):
-                    if isinstance(v, (int, float)) and not isinstance(v, bool):
-                        if (majority_positive and v <= 0) or (not majority_positive and v >= 0):
-                            flagged.add(idx)
+                    is_num = isinstance(v, (int, float)) and not isinstance(v, bool)
+                    if is_num and ((majority_positive and v <= 0) or (not majority_positive and v >= 0)):
+                        flagged.add(idx)
     return flagged
 
 

@@ -95,7 +95,8 @@ def compress(
     started = time.perf_counter()
     preset_name = (preset or cfg.default_preset).lower()
 
-    def result(out_text: str, ctype: str, guard: GuardResult | None = None, fell_back: bool = False, notes=None) -> PipelineResult:
+    def result(out_text: str, ctype: str, guard: GuardResult | None = None, fell_back: bool = False,
+               notes: list[str] | None = None) -> PipelineResult:
         elapsed = (time.perf_counter() - started) * 1000  # compression only, not token counting
         raw_t = counter.count(text) if count_tokens else 0
         comp_t = counter.count(out_text) if count_tokens else 0

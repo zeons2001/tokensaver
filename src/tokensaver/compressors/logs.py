@@ -123,7 +123,7 @@ def _fold_traceback_frames(frames: list[list[str]], preset: Preset, dropped: lis
         if not pending:
             return
         locs = [_frame_location(f) or "?" for f in pending]
-        mods = list(dict.fromkeys(_short_module(l) for l in locs))
+        mods = list(dict.fromkeys(_short_module(loc) for loc in locs))
         for f in pending:
             dropped.extend(f)
         out.append(marker(f"{len(pending)} third-party frames folded ({', '.join(mods[:4])})"))
@@ -139,9 +139,7 @@ def _fold_traceback_frames(frames: list[list[str]], preset: Preset, dropped: lis
         flush()
         if out and out[-1] != "":
             out.append("_ _ _ _ _ _ _ _ _ _")
-        if not third and not edge:
-            frame = _trim_user_frame(frame, preset.frame_source_context, dropped)
-        elif not third and i == 0 and n > 1:
+        if not third and not edge or not third and i == 0 and n > 1:
             frame = _trim_user_frame(frame, preset.frame_source_context, dropped)
         out.extend(frame)
     flush()
